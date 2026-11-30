@@ -9,6 +9,7 @@ A mobile-first car-modding game in a single HTML file. Pick paint, rims, body ki
 - Garage-door render reveal, level-up ceremonies, synthesized sound FX and haptics
 - 3 save bays and a shareable build card
 - Progress saved in the browser (localStorage)
+- Installable on your phone's home screen (PWA), with offline support via `sw.js`
 
 ## Running it
 Open `index.html` in a browser, or enable GitHub Pages on this repo.
