@@ -1,0 +1,2317 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MOST WANTED — Underground Car Builder</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Barlow Condensed (Display), Inter (UI), JetBrains Mono (HUD) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Barlow Condensed"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            pitch: '#050507',
+            obsidian: '#0b0a10',
+            gunmetal: '#12101c',
+            titanium: '#1c1a29',
+            silverEdge: '#3f3f4e',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root { color-scheme: dark; }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+
+    body {
+      background-color: #050507;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(126, 34, 206, 0.24), transparent 55%),
+        radial-gradient(circle at 85% 100%, rgba(148, 163, 184, 0.12), transparent 50%),
+        radial-gradient(circle at 15% 80%, rgba(88, 28, 135, 0.18), transparent 45%);
+      font-family: 'Inter', sans-serif;
+      color: #f1f5f9;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* Midnight-tinted carbon fiber weave */
+    .carbon-bg {
+      background-color: #0b0a10;
+      background-image:
+        linear-gradient(45deg, #12101c 25%, transparent 25%),
+        linear-gradient(-45deg, #12101c 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #12101c 75%),
+        linear-gradient(-45deg, transparent 75%, #12101c 75%);
+      background-size: 12px 12px;
+      background-position: 0 0, 0 6px, 6px -6px, -6px 0;
+    }
+
+    /* Brushed Dark Silver Metallic Text */
+    .silver-text {
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 48%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Glowing Midnight Purple -> Violet Metallic Text */
+    .purple-text {
+      background: linear-gradient(180deg, #e9d5ff 0%, #c084fc 45%, #9333ea 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.45));
+    }
+
+    /* Two-tone Midnight Purple + Dark Silver Metallic Border */
+    .metallic-panel {
+      background: linear-gradient(160deg, rgba(24, 21, 38, 0.94) 0%, rgba(11, 10, 16, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: inset 0 1px 0 rgba(226, 232, 240, 0.08);
+    }
+
+    /* HUD scanline overlay */
+    .scanlines {
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0),
+        rgba(255, 255, 255, 0) 50%,
+        rgba(0, 0, 0, 0.2) 50%,
+        rgba(0, 0, 0, 0.2)
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Mobile-first shell + brushed titanium desktop bezel */
+    .app-shell {
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        padding: 16px;
+      }
+      .phone-bezel {
+        width: 410px;
+        height: 850px;
+        max-height: 94vh;
+        border-radius: 42px;
+        padding: 10px;
+        background: linear-gradient(145deg, #475569 0%, #1e1b2e 32%, #09080f 65%, #334155 100%);
+        box-shadow:
+          0 32px 80px rgba(0, 0, 0, 0.92),
+          0 0 0 1px rgba(148, 163, 184, 0.28),
+          0 0 40px rgba(126, 34, 206, 0.22),
+          inset 0 0 16px rgba(168, 85, 247, 0.28);
+        position: relative;
+      }
+      .app-shell {
+        height: 100%;
+        border-radius: 34px;
+        border: 1px solid rgba(168, 85, 247, 0.25);
+      }
+    }
+
+    /* Two-tone Midnight Purple + Silver CTA Glow */
+    @keyframes purplePulse {
+      0%, 100% {
+        box-shadow: 0 0 16px rgba(147, 51, 234, 0.45), 0 0 30px rgba(192, 132, 252, 0.18), inset 0 1px 0 rgba(241, 245, 249, 0.35);
+      }
+      50% {
+        box-shadow: 0 0 26px rgba(168, 85, 247, 0.75), 0 0 48px rgba(126, 34, 206, 0.4), inset 0 1px 0 rgba(241, 245, 249, 0.55);
+      }
+    }
+    .btn-render-glow { animation: purplePulse 2.4s infinite ease-in-out; }
+
+    @keyframes scanBar {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(420%); }
+    }
+    .scanner-beam { animation: scanBar 1.8s infinite linear; }
+
+    /* Viewport 3D depth & stance */
+    #car-viewport { perspective: 900px; }
+    #tilt { transform-style: preserve-3d; transition: transform 0.25s ease-out; transform: scale(1.04); }
+    #base-car-wrapper { transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Rarity color tokens (Silver -> Steel-Cyan -> Electric Violet -> 2-Tone Purple/Silver Shimmer) */
+    .rar-common { --rc: #94a3b8; }
+    .rar-rare { --rc: #38bdf8; }
+    .rar-epic { --rc: #a855f7; }
+    .rar-legendary { --rc: #e879f9; }
+
+    .part-card {
+      border: 1px solid color-mix(in srgb, var(--rc) 38%, transparent);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--rc) 15%, #0b0a10), rgba(5, 5, 7, 0.88) 72%);
+      position: relative;
+      overflow: hidden;
+    }
+    .part-card.sel {
+      border-color: var(--rc);
+      box-shadow: 0 0 16px color-mix(in srgb, var(--rc) 48%, transparent), inset 0 0 0 1px var(--rc);
+    }
+    .part-card.locked { filter: grayscale(0.85) brightness(0.55); }
+    .rar-text { color: var(--rc); }
+
+    /* Iridescent 2-Tone Midnight Purple & Brushed Silver Shimmer for Legendary */
+    .part-card.rar-legendary {
+      border-color: rgba(216, 180, 254, 0.55);
+      background: linear-gradient(155deg, rgba(107, 33, 168, 0.45) 0%, rgba(15, 13, 24, 0.92) 55%, rgba(148, 163, 184, 0.18) 100%);
+    }
+    .part-card.rar-legendary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 30%, rgba(226, 232, 240, 0.34) 48%, rgba(192, 132, 252, 0.38) 54%, transparent 70%);
+      transform: translateX(-135%);
+      animation: shimmer 2.8s infinite;
+    }
+    @keyframes shimmer { 55%, 100% { transform: translateX(135%); } }
+
+    /* Animated stat bars */
+    .stat-fill { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* Garage door reveal (Brushed Dark Titanium Slats) */
+    .door {
+      background: repeating-linear-gradient(180deg, #1b1929 0 20px, #07060c 20px 23px, #334155 23px 24px);
+      transform: translateY(-102%);
+      transition: transform 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    .door.down { transform: translateY(0); }
+
+    @keyframes flash { 0% { opacity: 0.92; } 100% { opacity: 0; } }
+    .flash { animation: flash 0.7s ease-out forwards; }
+
+    @keyframes stampIn {
+      0% { transform: scale(2.4) rotate(-8deg); opacity: 0; }
+      60% { transform: scale(0.94) rotate(-4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    }
+    .stamp { animation: stampIn 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+
+    /* Level-up ceremony (Midnight Purple Neon Flicker + Silver Rays) */
+    @keyframes flicker {
+      0%, 18%, 22%, 26%, 52%, 58%, 100% { opacity: 1; text-shadow: 0 0 16px #c084fc, 0 0 46px #7e22ce; }
+      20%, 24%, 55% { opacity: 0.22; text-shadow: none; }
+    }
+    .flicker { animation: flicker 1.8s linear 1; text-shadow: 0 0 16px #c084fc, 0 0 46px #7e22ce; }
+
+    @keyframes rays { to { transform: rotate(360deg); } }
+    .rays {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(147, 51, 234, 0.22) 0 8deg,
+        transparent 8deg 18deg,
+        rgba(148, 163, 184, 0.08) 18deg 22deg,
+        transparent 22deg 30deg
+      );
+      animation: rays 24s linear infinite;
+    }
+
+    @keyframes popIn { 0% { transform: scale(0.7); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+    .pop { animation: popIn 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+
+    /* Bottom sheet */
+    .sheet { transform: translateY(105%); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+    .sheet.open { transform: translateY(0); }
+
+    .slant-tag { transform: skewX(-10deg); }
+    .slant-tag > * { transform: skewX(10deg); display: inline-block; }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone-bezel w-full sm:w-auto">
+  <div class="app-shell carbon-bg">
+    <!-- Subtle inner vignette -->
+    <div class="pointer-events-none absolute inset-0 z-10 shadow-[inset_0_0_60px_rgba(5,5,7,0.9)]"></div>
+
+    <!-- ================= TOP HUD ================= -->
+    <header class="relative z-20 flex items-center justify-between px-3 py-2.5 bg-gunmetal/95 border-b border-slate-500/25 backdrop-blur-md shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- 2-Tone Midnight Purple & Dark Silver Metallic Emblem -->
+        <div class="w-7 h-7 shrink-0 rounded-md bg-gradient-to-br from-slate-200 via-purple-600 to-purple-950 flex items-center justify-center shadow-lg shadow-purple-700/40 border border-slate-300/45">
+          <svg class="w-4 h-4 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.8 8.2L21.5 9L16.5 13.5L18 20.2L12 16.8L6 20.2L7.5 13.5L2.5 9L9.2 8.2L12 2Z" />
+          </svg>
+        </div>
+        <div class="leading-none min-w-0">
+          <h1 class="font-display font-black italic text-[19px] tracking-wider uppercase whitespace-nowrap">
+            <span class="silver-text">MOST</span> <span class="purple-text">WANTED</span>
+          </h1>
+          <div class="flex items-center gap-1 mt-0.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shadow-[0_0_6px_#c084fc]"></span>
+            <span class="font-mono text-[8px] text-slate-400 tracking-widest uppercase">UNDERGROUND BUILDER</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Level & REP mini progress -->
+        <button onclick="switchTab('blacklist')" class="relative flex flex-col items-center px-1.5 pt-0.5 pb-1 rounded-md bg-pitch/80 border border-purple-500/45 active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.2)]">
+          <span class="font-display font-extrabold italic text-[13px] leading-none text-purple-300">LV<span id="hud-level">3</span></span>
+          <span class="mt-0.5 w-8 h-[3px] rounded-full bg-slate-700/70 overflow-hidden">
+            <span id="hud-level-bar" class="block h-full bg-gradient-to-r from-purple-600 to-slate-200 stat-fill" style="width: 50%"></span>
+          </span>
+        </button>
+
+        <!-- Cash balance (Cool Brushed Silver/Emerald) -->
+        <div id="hud-cash-badge" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-500/40 transition">
+          <span class="font-mono text-[11px] font-bold text-slate-200" id="hud-cash">$25,000</span>
+        </div>
+
+        <!-- Before/After compare toggle -->
+        <button id="hud-compare-btn" onclick="toggleCompareMode()" class="hidden items-center px-2 py-1 rounded-md bg-purple-600/25 border border-purple-400/60 text-purple-200 active:scale-95 transition text-[10px] font-mono font-bold">B/A</button>
+
+        <!-- Sound FX toggle -->
+        <button onclick="toggleSfx()" class="p-1.5 rounded-md bg-titanium/90 border border-slate-500/35 text-purple-300 hover:text-white active:scale-95 transition" title="Sound FX">
+          <svg id="sfx-icon-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+          </svg>
+          <svg id="sfx-icon-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= MAIN SCROLL AREA ================= -->
+    <main class="relative z-10 flex-1 overflow-y-auto no-scrollbar">
+
+      <!-- ================= TAB 1: GARAGE ================= -->
+      <section id="tab-garage" class="flex flex-col min-h-full">
+        <!-- 16:10 Car Viewport -->
+        <div id="car-viewport" class="relative w-full aspect-[16/10] bg-pitch overflow-hidden border-b border-slate-500/25 shrink-0 select-none touch-pan-y">
+          <div id="viewport-ambient-glow" class="absolute inset-0 opacity-35 transition-all duration-500 pointer-events-none"></div>
+
+          <div id="tilt" class="absolute inset-0">
+            <div id="base-car-wrapper" class="absolute inset-0 flex items-center justify-center">
+              <!-- Stylized 2-Tone Midnight Purple & Dark Silver SVG fallback car -->
+              <div id="svg-car-fallback" class="w-full h-full flex flex-col items-center justify-center p-4 bg-gradient-to-b from-[#130d20] via-[#09080f] to-pitch">
+                <svg viewBox="0 0 400 180" class="w-[86%] max-w-[330px] drop-shadow-[0_14px_22px_rgba(0,0,0,0.95)]">
+                  <defs>
+                    <linearGradient id="mwTwoTone" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#94a3b8" />
+                      <stop offset="48%" stop-color="#4c1d95" />
+                      <stop offset="100%" stop-color="#1e1b2e" />
+                    </linearGradient>
+                  </defs>
+                  <ellipse id="svg-underglow" cx="200" cy="144" rx="145" ry="12" fill="#a855f7" opacity="0.35" />
+                  <path id="svg-car-body" d="M45 125 L55 98 L108 88 L152 55 L245 55 L292 86 L348 96 L358 122 L344 134 L56 134 Z" fill="url(#mwTwoTone)" stroke="#64748b" stroke-width="2.5" />
+                  <path d="M122 88 L158 61 L236 61 L276 86 Z" fill="#09080f" stroke="#475569" stroke-width="2" />
+                  <!-- Xenon White Headlight & Crimson Taillight -->
+                  <path d="M332 98 L352 102 L348 112 L328 108 Z" fill="#e2e8f0" />
+                  <path d="M50 100 L66 102 L64 112 L48 110 Z" fill="#e11d48" />
+                  <!-- Dark Silver Alloy Wheels -->
+                  <circle cx="290" cy="130" r="24" fill="#050507" stroke="#475569" stroke-width="3" />
+                  <circle cx="290" cy="130" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+                  <circle cx="290" cy="130" r="5" fill="#1e1b2e" />
+                  <circle cx="110" cy="130" r="24" fill="#050507" stroke="#475569" stroke-width="3" />
+                  <circle cx="110" cy="130" r="14" fill="#cbd5e1" stroke="#334155" stroke-width="2" />
+                  <circle cx="110" cy="130" r="5" fill="#1e1b2e" />
+                </svg>
+                <span id="starter-status-text" class="mt-1 font-mono text-[10px] text-purple-300/90 tracking-wider uppercase animate-pulse text-center">LOADING STARTER CAR...</span>
+              </div>
+              <img id="base-car-img" alt="Original car" class="hidden w-full h-full object-cover" />
+            </div>
+
+            <!-- AI Rendered Car Layer -->
+            <div id="rendered-car-layer" class="hidden absolute inset-0 overflow-hidden z-10">
+              <img id="rendered-car-img" alt="Modified car render" class="w-full h-full object-cover max-w-none" />
+            </div>
+          </div>
+
+          <div class="scanlines absolute inset-0 z-10 opacity-40"></div>
+
+          <!-- Before / After Drag Slider (Glowing Violet + Brushed Silver) -->
+          <div id="compare-slider-line" class="hidden absolute top-0 bottom-0 z-20 w-0.5 bg-purple-400 shadow-[0_0_14px_#a855f7]" style="left: 50%;">
+            <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-gradient-to-br from-slate-200 via-purple-500 to-purple-900 border-2 border-slate-200 shadow-[0_0_16px_rgba(168,85,247,0.85)] flex items-center justify-center text-white font-bold text-xs cursor-ew-resize">⇄</div>
+            <span class="absolute bottom-9 right-2 px-1.5 py-0.5 rounded bg-pitch/85 border border-slate-500/40 font-mono text-[9px] text-slate-200 whitespace-nowrap">STOCK</span>
+            <span class="absolute bottom-9 left-2 px-1.5 py-0.5 rounded bg-purple-600/90 border border-purple-300/40 font-mono text-[9px] font-bold text-white whitespace-nowrap">MODDED</span>
+          </div>
+
+          <!-- Top-Left Active Spec Pill & Stale Indicator -->
+          <div class="absolute top-2.5 left-2.5 z-20 flex flex-col gap-1 max-w-[58%] pointer-events-none">
+            <div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-pitch/80 border border-slate-500/35 backdrop-blur-sm">
+              <span id="active-paint-dot" class="w-2.5 h-2.5 shrink-0 rounded-full border border-slate-300/60 bg-purple-950"></span>
+              <span id="active-spec-summary" class="font-mono text-[9px] text-slate-200 uppercase truncate">MATTE BLACK</span>
+            </div>
+            <div id="stale-pill" class="hidden self-start px-2 py-0.5 rounded bg-purple-600/95 border border-purple-300/50 font-mono text-[9px] font-bold text-white shadow-[0_0_10px_rgba(168,85,247,0.6)]">BUILD CHANGED — RE-RENDER</div>
+          </div>
+
+          <!-- Top-Right Photo Controls -->
+          <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+            <button onclick="openCameraGuide()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono text-slate-200 hover:border-purple-400/60 active:scale-95 transition backdrop-blur-sm">GUIDE</button>
+            <label for="car-file-input" class="cursor-pointer px-2 py-1 rounded-md bg-gradient-to-r from-purple-700 to-violet-600 border border-purple-300/40 text-white font-mono font-bold text-[10px] active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.45)]">PHOTO</label>
+            <input id="car-file-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+          </div>
+
+          <!-- Bottom Stance Readout & Starter Reset -->
+          <div class="absolute bottom-2 left-2.5 right-2.5 z-20 flex items-center justify-between pointer-events-none">
+            <div class="px-2 py-0.5 rounded bg-pitch/80 border border-slate-500/30 font-mono text-[9px] text-purple-300 uppercase backdrop-blur-sm">
+              STANCE: <span id="hud-stance-label" class="text-slate-100">STOCK HEIGHT</span>
+            </div>
+            <button onclick="generateStarterCar(true)" class="pointer-events-auto px-2 py-0.5 rounded bg-pitch/80 border border-slate-400/35 font-mono text-[9px] text-slate-300 hover:text-white active:scale-95 transition backdrop-blur-sm">↻ NEW STARTER</button>
+          </div>
+
+          <!-- Garage Door Reveal Animation -->
+          <div id="door" class="door absolute inset-0 z-30 flex flex-col items-center justify-center p-4">
+            <div class="scanner-beam absolute left-0 right-0 top-0 h-16 bg-gradient-to-b from-transparent via-purple-500/35 to-transparent pointer-events-none"></div>
+            <div class="px-3.5 py-2.5 rounded-lg bg-pitch/85 border border-purple-400/45 flex flex-col items-center shadow-[0_0_24px_rgba(147,51,234,0.35)]">
+              <div class="w-9 h-9 rounded-full border-2 border-slate-600 border-t-purple-400 animate-spin mb-2"></div>
+              <p id="render-loading-text" class="font-display font-bold italic text-lg tracking-widest text-purple-300 uppercase">INSTALLING PARTS...</p>
+              <p class="font-mono text-[9px] text-slate-400 mt-0.5">MATCHING LIGHTING &amp; ANGLE</p>
+            </div>
+          </div>
+
+          <!-- Reveal Flash & Build Complete Stamp -->
+          <div id="flash" class="pointer-events-none absolute inset-0 z-40 bg-purple-100 opacity-0"></div>
+          <div id="stamp-wrap" class="hidden pointer-events-none absolute inset-0 z-40 flex items-center justify-center">
+            <div id="stamp" class="stamp px-5 py-2 rounded-lg border-4 border-purple-400 bg-pitch/85 shadow-[0_0_30px_rgba(168,85,247,0.75)] text-center">
+              <div class="font-display font-black italic text-4xl silver-text leading-none tracking-wider">BUILD COMPLETE</div>
+              <div class="font-mono text-xs text-purple-200 mt-1"><span id="stamp-grade">A</span> TIER · <span id="stamp-rating">640</span> RATING</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Build Rating & 4-Stat Bars -->
+        <div class="flex items-stretch gap-2.5 px-3 pt-2.5 bg-gunmetal/95">
+          <div class="w-[74px] shrink-0 rounded-lg bg-gradient-to-b from-titanium to-pitch border border-slate-400/35 shadow-[inset_0_1px_0_rgba(241,245,249,0.12)] flex flex-col items-center justify-center py-1.5">
+            <span id="grade-letter" class="font-display font-black italic text-[34px] leading-none text-slate-300">C</span>
+            <span id="rating-num" class="font-mono text-[11px] font-bold text-slate-100">314</span>
+            <span class="font-mono text-[7px] text-slate-400 tracking-widest">BUILD RATING</span>
+          </div>
+          <div id="stat-bars" class="flex-1 grid grid-cols-2 gap-x-3 gap-y-1.5 content-center"></div>
+        </div>
+
+        <!-- Mod Selector Deck -->
+        <div class="flex-1 flex flex-col bg-gunmetal/95 px-3 pt-2.5 pb-3 gap-2.5">
+          <div id="mod-category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+          <div class="flex items-center justify-between px-0.5">
+            <div class="flex items-center gap-2">
+              <span class="w-1 h-4 bg-gradient-to-b from-slate-200 to-purple-500 rounded-full"></span>
+              <h2 id="current-category-title" class="font-display font-bold text-base tracking-wider silver-text uppercase">PAINT &amp; WRAPS</h2>
+            </div>
+            <span id="current-category-selected" class="font-mono text-[10px] text-purple-300 uppercase truncate max-w-[45%]">MATTE BLACK</span>
+          </div>
+
+          <div id="mod-parts-deck" class="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar py-1 min-h-[128px] snap-x"></div>
+
+          <button id="render-build-btn" onclick="renderModifiedBuild()" class="btn-render-glow mt-auto w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-900 via-purple-600 to-violet-500 text-white font-display font-extrabold italic text-xl tracking-widest uppercase flex items-center justify-center gap-2.5 active:scale-[0.98] transition border border-slate-200/35">
+            <svg class="w-5 h-5 text-slate-100" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <span class="drop-shadow">INSTALL &amp; RENDER BUILD</span>
+          </button>
+          <p id="render-reward-hint" class="text-center font-mono text-[9px] text-slate-400 -mt-1">PAID RENDERS LEFT TODAY: 5</p>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: BLACKLIST ================= -->
+      <section id="tab-blacklist" class="hidden flex-col p-3.5 gap-3.5 pb-6">
+        <div class="relative overflow-hidden rounded-xl bg-gradient-to-br from-purple-900/45 via-gunmetal to-pitch border border-purple-500/40 p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.5)]">
+          <div class="flex items-center justify-between mb-1">
+            <span class="px-2 py-0.5 rounded bg-gradient-to-r from-purple-600 to-violet-500 text-white font-mono font-bold text-[9px] tracking-wider uppercase border border-purple-300/30">DAILY HEAT</span>
+            <span class="font-mono text-[10px] text-slate-300">RESETS IN <span id="reset-timer" class="text-purple-300 font-bold">--:--:--</span></span>
+          </div>
+          <h2 class="font-display font-extrabold italic text-2xl silver-text tracking-wide leading-tight uppercase">TODAY'S JOBS</h2>
+          <p class="text-xs text-slate-300 mt-0.5">
+            <span id="streak-label" class="text-purple-300 font-bold">1-DAY STREAK</span> · come back daily for a bigger cash bonus.
+          </p>
+          <div id="challenge-list" class="mt-3 flex flex-col gap-2"></div>
+        </div>
+
+        <div class="rounded-xl metallic-panel p-3.5">
+          <div class="flex items-center justify-between font-mono text-[10px] mb-1">
+            <span class="text-slate-300">LEVEL <span id="lvl-now" class="text-white font-bold">3</span> → <span id="lvl-next" class="text-purple-300 font-bold">4</span></span>
+            <span id="rep-progress-label" class="text-purple-300 font-bold">1,250 / 1,500 REP</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-pitch border border-slate-600/40 overflow-hidden">
+            <div id="rep-progress-bar" class="h-full bg-gradient-to-r from-purple-700 via-violet-500 to-slate-200 stat-fill" style="width: 50%"></div>
+          </div>
+          <p id="next-unlock" class="text-[11px] text-slate-400 mt-2">Next unlock: Neon Underglow</p>
+        </div>
+
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="font-display font-bold text-lg tracking-wider silver-text uppercase">TOP 5 BLACKLIST RIVALS</h3>
+          <span class="font-mono text-[10px] text-slate-400">SEASON 04</span>
+        </div>
+        <div id="blacklist-rivals-list" class="flex flex-col gap-3"></div>
+      </section>
+
+      <!-- ================= TAB 3: BUILDS (SAFEHOUSE) ================= -->
+      <section id="tab-builds" class="hidden flex-col p-3.5 gap-3.5 pb-6">
+        <div class="rounded-xl metallic-panel p-3.5">
+          <span class="font-mono text-[9px] text-purple-300 tracking-widest uppercase">YOUR SAFEHOUSE</span>
+          <h2 class="font-display font-extrabold italic text-2xl silver-text uppercase leading-none mt-0.5">GARAGE BAYS</h2>
+          <p class="text-xs text-slate-400 mt-1">Save up to 3 builds. Share a build card to show off your tier.</p>
+          <button onclick="openShare()" class="mt-3 w-full py-2.5 rounded-lg bg-gradient-to-r from-purple-700 via-violet-600 to-purple-500 text-white border border-slate-200/30 font-display font-bold tracking-wider uppercase active:scale-95 transition shadow-[0_0_14px_rgba(147,51,234,0.35)]">SHARE CURRENT BUILD CARD</button>
+        </div>
+        <div id="slot-list" class="flex flex-col gap-3"></div>
+      </section>
+
+      <!-- ================= TAB 4: SHOP (REAL-WORLD COST) ================= -->
+      <section id="tab-shop" class="hidden flex-col p-3.5 gap-3.5 pb-6">
+        <div class="rounded-xl metallic-panel p-3.5 flex items-center justify-between">
+          <div>
+            <span class="font-mono text-[9px] text-purple-300 tracking-widest uppercase">BUILD MANIFEST</span>
+            <h2 class="font-display font-extrabold italic text-2xl silver-text uppercase leading-none mt-0.5">REAL-WORLD COST</h2>
+          </div>
+          <div class="text-right">
+            <span class="font-mono text-[9px] text-slate-400 uppercase block">EST. TOTAL</span>
+            <span id="shop-total-cost" class="font-mono font-bold text-xl text-purple-300">$0</span>
+          </div>
+        </div>
+        <div id="shop-parts-list" class="flex flex-col gap-2"></div>
+        <div class="rounded-lg bg-pitch/70 border border-slate-500/25 p-3 text-[11px] text-slate-400 leading-relaxed">
+          <span class="text-purple-300 font-semibold">Rough estimates:</span> prices are ballpark figures for parts plus install, for reference only. They are not live listings and stock isn't checked.
+        </div>
+        <button onclick="openQuoteModal()" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border border-slate-200/30 font-display font-extrabold italic text-lg tracking-widest uppercase active:scale-[0.98] transition shadow-lg shadow-purple-800/35">PREPARE WORKSHOP QUOTE</button>
+      </section>
+    </main>
+
+    <!-- ================= BOTTOM NAVIGATION ================= -->
+    <nav class="relative z-20 grid grid-cols-4 bg-gunmetal/95 border-t border-slate-500/25 backdrop-blur-md shrink-0">
+      <button id="nav-garage" onclick="switchTab('garage')" class="flex flex-col items-center justify-center py-2.5 gap-0.5 text-purple-300 border-t-2 border-purple-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span class="font-display font-bold text-[11px] tracking-wider uppercase">GARAGE</span>
+      </button>
+
+      <button id="nav-blacklist" onclick="switchTab('blacklist')" class="relative flex flex-col items-center justify-center py-2.5 gap-0.5 text-slate-400 border-t-2 border-transparent transition">
+        <span id="blacklist-dot" class="absolute top-2 right-[26%] w-2 h-2 rounded-full bg-purple-400 shadow-[0_0_8px_#c084fc]"></span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
+        </svg>
+        <span class="font-display font-bold text-[11px] tracking-wider uppercase">BLACKLIST</span>
+      </button>
+
+      <button id="nav-builds" onclick="switchTab('builds')" class="flex flex-col items-center justify-center py-2.5 gap-0.5 text-slate-400 border-t-2 border-transparent transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 10l9-6 9 6v10a1 1 0 01-1 1H4a1 1 0 01-1-1V10zM7 21v-7h10v7M7 17h10" />
+        </svg>
+        <span class="font-display font-bold text-[11px] tracking-wider uppercase">BUILDS</span>
+      </button>
+
+      <button id="nav-shop" onclick="switchTab('shop')" class="flex flex-col items-center justify-center py-2.5 gap-0.5 text-slate-400 border-t-2 border-transparent transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+        </svg>
+        <span class="font-display font-bold text-[11px] tracking-wider uppercase">SHOP</span>
+      </button>
+    </nav>
+
+    <!-- ================= BUY BOTTOM SHEET ================= -->
+    <div id="sheet-backdrop" class="hidden absolute inset-0 z-40 bg-pitch/75 backdrop-blur-xs" onclick="closeSheet()"></div>
+    <div id="sheet" class="sheet absolute left-0 right-0 bottom-0 z-40 rounded-t-2xl bg-gunmetal border-t border-slate-400/25 p-4 pb-5 shadow-2xl"></div>
+
+    <!-- ================= CAMERA GUIDE MODAL ================= -->
+    <div id="camera-guide-modal" class="hidden absolute inset-0 z-40 bg-pitch/95 flex flex-col justify-between p-4 backdrop-blur-md">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[9px] text-purple-300 uppercase tracking-widest">45° ANGLE ALIGNMENT</span>
+          <h3 class="font-display font-bold text-xl silver-text uppercase">CAMERA GUIDE</h3>
+        </div>
+        <button onclick="closeCameraGuide()" class="w-10 h-10 rounded-lg bg-titanium border border-slate-500/30 text-slate-300">✕</button>
+      </div>
+      <div class="relative flex-1 my-3 rounded-2xl overflow-hidden bg-obsidian border-2 border-purple-500/45 flex items-center justify-center">
+        <video id="camera-video" autoplay playsinline class="hidden absolute inset-0 w-full h-full object-cover"></video>
+        <div class="absolute inset-4 border border-dashed border-slate-400/35 rounded-xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col items-center pointer-events-none px-4">
+          <svg viewBox="0 0 360 170" class="w-full max-w-[290px] opacity-90">
+            <path d="M35 112 L50 86 L98 76 L142 46 L235 46 L278 72 L322 86 L332 114 L318 128 L272 132 L85 130 L42 122 Z" fill="rgba(168,85,247,0.12)" stroke="#c084fc" stroke-width="2.5" stroke-dasharray="6 4" />
+            <circle cx="105" cy="126" r="21" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
+            <circle cx="272" cy="126" r="23" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 3" />
+            <text x="180" y="16" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">FRONT 45° THREE-QUARTER</text>
+          </svg>
+          <p class="mt-2 font-mono text-[10px] text-purple-200/95 text-center bg-pitch/80 border border-purple-500/30 px-2.5 py-1 rounded">FILL THE FRAME · LOW ANGLE · EVEN LIGHT</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="triggerCameraSnapOrUpload()" class="py-3 rounded-xl bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-purple-300/40 font-display font-bold text-base tracking-wider uppercase active:scale-95 transition">SNAP / UPLOAD</button>
+        <button onclick="closeCameraGuide(); generateStarterCar(true);" class="py-3 rounded-xl bg-titanium text-slate-200 font-display font-bold text-base tracking-wider uppercase active:scale-95 transition border border-slate-500/35">AI STARTER</button>
+      </div>
+    </div>
+
+    <!-- ================= QUOTE MODAL ================= -->
+    <div id="quote-modal" class="hidden absolute inset-0 z-40 bg-pitch/92 flex items-center justify-center p-4 backdrop-blur-md">
+      <div class="w-full max-h-[88%] overflow-y-auto no-scrollbar rounded-2xl bg-gunmetal border border-purple-500/45 p-4 shadow-[0_0_40px_rgba(88,28,135,0.4)] flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-500/25 pb-2.5">
+          <div>
+            <span class="font-mono text-[9px] text-purple-300 uppercase tracking-widest">QUOTE SHEET · DEMO</span>
+            <h3 class="font-display font-extrabold italic text-xl silver-text uppercase">YOUR BUILD SPEC</h3>
+          </div>
+          <button onclick="closeQuoteModal()" class="w-9 h-9 rounded-lg bg-titanium border border-slate-500/30 text-slate-300">✕</button>
+        </div>
+        <div class="relative w-full h-36 rounded-xl overflow-hidden bg-pitch border border-slate-500/30">
+          <img id="quote-car-preview" alt="Build preview" class="w-full h-full object-cover" />
+          <div id="quote-total-badge" class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-pitch/85 border border-purple-400/50 font-mono text-[10px] text-purple-200 font-bold">$0 EST.</div>
+        </div>
+        <div id="quote-parts-summary" class="bg-pitch/65 rounded-xl p-2.5 border border-slate-500/25 flex flex-col gap-1 text-xs"></div>
+        <p class="text-[11px] text-slate-400">Workshop matching isn't live yet. Copy the spec below and send it to your local tuner.</p>
+        <button onclick="copyBuildText()" class="w-full py-3 rounded-xl bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border border-slate-200/30 font-display font-extrabold italic text-lg tracking-wider uppercase active:scale-95 transition">COPY BUILD SPEC</button>
+      </div>
+    </div>
+
+    <!-- ================= SHARE CARD MODAL ================= -->
+    <div id="share-modal" class="hidden absolute inset-0 z-40 bg-pitch/92 flex items-center justify-center p-4 backdrop-blur-md">
+      <div class="w-full max-h-[92%] overflow-y-auto no-scrollbar rounded-2xl bg-gunmetal border border-purple-500/45 p-3.5 flex flex-col gap-2.5 shadow-[0_0_40px_rgba(88,28,135,0.4)]">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display font-extrabold italic text-xl silver-text uppercase">BUILD CARD</h3>
+          <button onclick="document.getElementById('share-modal').classList.add('hidden')" class="w-9 h-9 rounded-lg bg-titanium border border-slate-500/30 text-slate-300">✕</button>
+        </div>
+        <img id="share-img" alt="Build card" class="w-full rounded-lg border border-slate-500/30" />
+        <p class="font-mono text-[10px] text-slate-400 text-center">ON MOBILE: LONG-PRESS THE CARD TO SAVE IT</p>
+        <div class="grid grid-cols-2 gap-2">
+          <a id="share-download" download="most-wanted-build.png" class="py-2.5 rounded-lg bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-purple-300/35 text-center font-display font-bold tracking-wider uppercase">SAVE PNG</a>
+          <button onclick="copyBuildText()" class="py-2.5 rounded-lg bg-titanium text-slate-200 font-display font-bold tracking-wider uppercase border border-slate-500/35">COPY TEXT</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= LEVEL-UP CEREMONY ================= -->
+    <div id="ceremony" class="hidden absolute inset-0 z-50 bg-pitch/96 flex flex-col items-center justify-center p-6 overflow-hidden">
+      <div class="rays absolute -inset-[50%] pointer-events-none"></div>
+      <div class="relative pop flex flex-col items-center text-center">
+        <span id="cer-kicker" class="slant-tag px-3 py-1 bg-gradient-to-r from-slate-200 to-purple-300 text-pitch font-mono font-bold text-[10px] tracking-widest"><span>LEVEL UP</span></span>
+        <h2 id="cer-title" class="flicker mt-3 font-display font-black italic text-5xl text-purple-300 uppercase leading-none">LEVEL 4</h2>
+        <p id="cer-sub" class="mt-2 text-sm text-slate-200">New parts unlocked</p>
+        <div id="cer-list" class="mt-4 flex flex-wrap justify-center gap-1.5 max-w-[300px]"></div>
+        <button onclick="closeCeremony()" class="mt-6 px-8 py-3 rounded-xl bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border border-slate-200/35 font-display font-extrabold italic text-lg tracking-widest uppercase active:scale-95 transition shadow-[0_0_24px_rgba(168,85,247,0.5)]">LET'S GO</button>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="pointer-events-none absolute top-16 left-3 right-3 z-[60] flex flex-col items-center gap-2"></div>
+  </div>
+</div>
+
+<script>
+{
+  // =========================================================================
+  // 1. GEMINI CONFIG & UTILITIES
+  // =========================================================================
+  const apiKey = ""; // Provided automatically at runtime in Canvas
+  const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
+  const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${apiKey}`;
+
+  /**
+   * Exponential backoff wrapper for Gemini API requests.
+   */
+  async function fetchWithBackoff(url, options, maxRetries = 2) {
+    let delay = 800;
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      try {
+        const res = await fetch(url, options);
+        if (res.ok) return await res.json();
+        if (res.status === 400 || res.status === 403) throw new Error(`API HTTP ${res.status}`);
+        if (attempt === maxRetries) throw new Error(`API HTTP ${res.status}`);
+      } catch (err) {
+        if (attempt === maxRetries || /HTTP 40[03]/.test(err.message)) throw err;
+      }
+      await new Promise((r) => setTimeout(r, delay));
+      delay *= 2;
+    }
+  }
+
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+  const fmt$ = (n) => '$' + Math.round(n).toLocaleString();
+
+  // =========================================================================
+  // 2. SYNTHESIZED WEB AUDIO API SOUND FX ENGINE
+  // =========================================================================
+  const SoundFX = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function c() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const A = window.AudioContext || window.webkitAudioContext;
+        if (A) ctx = new A();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function noise(a, d) {
+      const n = Math.floor(a.sampleRate * d);
+      const b = a.createBuffer(1, n, a.sampleRate);
+      const x = b.getChannelData(0);
+      for (let i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+      return b;
+    }
+
+    function tone(a, type, f0, f1, t0, dur, vol) {
+      const o = a.createOscillator();
+      const g = a.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1) o.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      o.connect(g);
+      g.connect(a.destination);
+      o.start(t0);
+      o.stop(t0 + dur + 0.02);
+    }
+
+    function hiss(a, t0, dur, ftype, f0, f1, vol) {
+      const s = a.createBufferSource();
+      s.buffer = noise(a, dur);
+      const f = a.createBiquadFilter();
+      f.type = ftype;
+      f.frequency.setValueAtTime(f0, t0);
+      if (f1) f.frequency.exponentialRampToValueAtTime(f1, t0 + dur);
+      const g = a.createGain();
+      g.gain.setValueAtTime(vol, t0);
+      g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+      s.connect(f);
+      f.connect(g);
+      g.connect(a.destination);
+      s.start(t0);
+      s.stop(t0 + dur);
+    }
+
+    return {
+      isEnabled: () => enabled,
+      setEnabled: (v) => { enabled = v; },
+      toggle: () => (enabled = !enabled),
+      wrench() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        [0, 0.065, 0.13].forEach((o) => tone(a, 'sawtooth', 190, 95, t + o, 0.055, 0.16));
+      },
+      spray() {
+        const a = c();
+        if (!a) return;
+        hiss(a, a.currentTime, 0.35, 'bandpass', 4200, 0, 0.15);
+      },
+      air() {
+        const a = c();
+        if (!a) return;
+        hiss(a, a.currentTime, 0.45, 'lowpass', 2800, 450, 0.22);
+      },
+      click() {
+        const a = c();
+        if (!a) return;
+        tone(a, 'sine', 600, 220, a.currentTime, 0.045, 0.1);
+      },
+      cash() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        tone(a, 'square', 1318, 0, t, 0.08, 0.07);
+        tone(a, 'square', 1760, 0, t + 0.08, 0.18, 0.07);
+      },
+      deny() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        tone(a, 'square', 160, 0, t, 0.12, 0.08);
+        tone(a, 'square', 120, 0, t + 0.13, 0.16, 0.08);
+      },
+      chime() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(a, 'triangle', f, 0, t + i * 0.06, 0.25, 0.13));
+      },
+      fanfare() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        [392, 523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+          tone(a, 'sawtooth', f, 0, t + i * 0.07, 0.4, 0.05);
+          tone(a, 'triangle', f, 0, t + i * 0.07, 0.5, 0.1);
+        });
+      },
+      door() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        hiss(a, t, 0.9, 'lowpass', 600, 180, 0.2);
+        tone(a, 'sawtooth', 55, 45, t, 0.9, 0.05);
+      },
+      rev() {
+        const a = c();
+        if (!a) return;
+        const t = a.currentTime;
+        const o = a.createOscillator();
+        const o2 = a.createOscillator();
+        const f = a.createBiquadFilter();
+        const g = a.createGain();
+        o.type = 'sawtooth';
+        o2.type = 'triangle';
+        o.frequency.setValueAtTime(65, t);
+        o.frequency.exponentialRampToValueAtTime(210, t + 0.45);
+        o.frequency.exponentialRampToValueAtTime(85, t + 0.9);
+        o2.frequency.setValueAtTime(130, t);
+        o2.frequency.exponentialRampToValueAtTime(420, t + 0.45);
+        o2.frequency.exponentialRampToValueAtTime(160, t + 0.9);
+        f.type = 'lowpass';
+        f.frequency.setValueAtTime(500, t);
+        f.frequency.linearRampToValueAtTime(1600, t + 0.45);
+        f.frequency.linearRampToValueAtTime(400, t + 0.9);
+        g.gain.setValueAtTime(0.01, t);
+        g.gain.linearRampToValueAtTime(0.22, t + 0.2);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.92);
+        o.connect(f);
+        o2.connect(f);
+        f.connect(g);
+        g.connect(a.destination);
+        o.start(t);
+        o2.start(t);
+        o.stop(t + 0.95);
+        o2.stop(t + 0.95);
+        hiss(a, t + 0.48, 0.3, 'highpass', 3000, 0, 0.12);
+      },
+    };
+  })();
+
+  // =========================================================================
+  // 3. MOD CATALOG & BLACKLIST DATA (MIDNIGHT PURPLE / DARK SILVER HARMONY)
+  // =========================================================================
+  const MOD_CATEGORIES = [
+    { id: 'paint', label: 'PAINT', fullTitle: 'PAINT & WRAPS', sfx: 'spray' },
+    { id: 'rims', label: 'RIMS', fullTitle: 'AFTERMARKET RIMS', sfx: 'wrench' },
+    { id: 'kit', label: 'BODY KIT', fullTitle: 'AERO & BODY KIT', sfx: 'wrench' },
+    { id: 'stance', label: 'STANCE', fullTitle: 'SUSPENSION & STANCE', sfx: 'air' },
+    { id: 'scene', label: 'SCENE', fullTitle: 'BACKGROUND SWAP', sfx: 'click' },
+    { id: 'underglow', label: 'UNDERGLOW', fullTitle: 'NEON UNDERGLOW', sfx: 'click', unlockRep: 1500 },
+  ];
+
+  const MOD_CATALOG = {
+    paint: [
+      { id: 'matte_black', name: 'Matte Black', brand: '3M 2080 Stealth Wrap', price: 2800, rarity: 'common', lvl: 1, swatch: '#14141b', st: { sty: 18, heat: 10 }, prompt: 'satin matte black stealth vinyl wrap paint finish' },
+      { id: 'dark_silver', name: 'Titanium Silver', brand: 'Inozetek Brushed Metallic', price: 3200, rarity: 'rare', lvl: 1, swatch: 'linear-gradient(135deg,#94a3b8 0%,#334155 100%)', st: { sty: 22, heat: 15 }, prompt: 'liquid brushed dark titanium silver metallic automotive paint' },
+      { id: 'candy_red', name: 'Crimson Velvet', brand: 'House of Kolor Kandy', price: 3600, rarity: 'rare', lvl: 1, swatch: '#9f1239', st: { sty: 22, heat: 18 }, prompt: 'glossy deep crimson velvet metallic custom paint' },
+      { id: 'midnight_purple', name: 'Midnight Purple', brand: 'Inozetek Metallic Wrap', price: 3400, rarity: 'epic', lvl: 2, swatch: 'linear-gradient(135deg,#7e22ce 0%,#1e1b4b 100%)', st: { sty: 26, heat: 16 }, prompt: 'deep iridescent midnight purple metallic paint that shifts to silver-violet in the light' },
+      { id: 'forged_carbon', name: 'Forged Carbon', brand: 'Dry Carbon Panels', price: 5800, rarity: 'epic', lvl: 4, swatch: 'repeating-linear-gradient(45deg,#0f0f15 0px,#272734 4px,#09090d 8px)', st: { sty: 26, aero: 6, heat: 18 }, prompt: 'exposed glossy forged carbon fiber weave body panels' },
+      { id: 'mw_livery', name: 'Most Wanted 2-Tone', brand: 'Signature Custom Graphics', price: 4200, rarity: 'legendary', lvl: 5, swatch: 'linear-gradient(135deg,#cbd5e1 44%,#6b21a8 56%)', st: { sty: 28, heat: 30 }, prompt: 'two-tone brushed dark silver and deep midnight purple metallic paint with aggressive angular street racing vinyl stripes along the sides and hood' },
+    ],
+    rims: [
+      { id: 'rpf1_silver', name: 'Enkei RPF1 Silver', brand: 'Enkei Racing 18"', price: 1850, rarity: 'common', lvl: 1, badge: 'TRACK', st: { sty: 10, stn: 8, aero: 4 }, prompt: '18-inch lightweight dark silver twin-spoke motorsport rims in the style of Enkei RPF1' },
+      { id: 'te37_bronze', name: 'Volk TE37 Gunmetal', brand: 'RAYS Engineering 18"', price: 3200, rarity: 'rare', lvl: 1, badge: 'JDM', st: { sty: 16, stn: 12, heat: 6 }, prompt: '18-inch forged dark gunmetal titanium 6-spoke concave rims in the style of Volk TE37' },
+      { id: 'deep_chrome', name: 'Deep Dish Chrome', brand: 'Work Meister S1 19"', price: 3900, rarity: 'rare', lvl: 2, badge: 'VIP', st: { sty: 18, stn: 16, heat: 8 }, prompt: '19-inch deep-dish mirror chrome 5-spoke street stance wheels' },
+      { id: 'bbs_lm', name: 'BBS LM Diamond', brand: 'BBS Motorsport 19"', price: 4600, rarity: 'epic', lvl: 3, badge: 'MESH', st: { sty: 22, stn: 12, heat: 10 }, prompt: '19-inch diamond-cut brushed silver multi-spoke mesh alloy rims with polished stepped lips and anodized purple brake calipers, in the style of BBS LM' },
+      { id: 'aero_carbon', name: 'Aero Carbon Disc', brand: 'Turbofan Aerodisc', price: 4100, rarity: 'legendary', lvl: 5, badge: 'AERO', st: { sty: 18, aero: 14, heat: 10 }, prompt: 'futuristic matte carbon fiber turbofan aero disc wheels with violet rim accents' },
+    ],
+    kit: [
+      { id: 'stock_clean', name: 'Stock Clean', brand: 'OEM Factory Aero', price: 0, rarity: 'common', lvl: 1, badge: 'OEM', st: {}, prompt: 'clean factory OEM bumpers and body lines' },
+      { id: 'carbon_lip', name: 'Carbon Lip & Canards', brand: 'Carbon Aero Package', price: 1950, rarity: 'rare', lvl: 1, badge: 'LIP', st: { sty: 10, aero: 22 }, prompt: 'sharp exposed carbon fiber front splitter lip, bumper canards, and carbon side skirt extensions' },
+      { id: 'gt_wing', name: 'GT Wing & Diffuser', brand: 'Chassis-Mount Carbon', price: 2900, rarity: 'epic', lvl: 2, badge: 'RACE', st: { sty: 12, aero: 32, heat: 10 }, prompt: 'tall chassis-mounted carbon fiber GT rear wing and aggressive rear diffuser' },
+      { id: 'widebody', name: 'Street Widebody', brand: 'Riveted Overfender Kit', price: 6500, rarity: 'legendary', lvl: 4, badge: 'WIDE', st: { sty: 24, aero: 18, stn: 14, heat: 16 }, prompt: 'aggressive riveted widebody fender flares, wider track, vented front bumper, and sculpted side skirts' },
+    ],
+    stance: [
+      { id: 'stock_height', name: 'Stock Height', brand: 'OEM Suspension', price: 0, rarity: 'common', lvl: 1, offsetY: 0, badge: 'OEM', st: {}, prompt: 'standard factory ride height' },
+      { id: 'sport_lowered', name: 'Sport Lowered', brand: 'KW V3 Coilovers', price: 2400, rarity: 'rare', lvl: 1, offsetY: 8, badge: 'COIL', st: { sty: 6, stn: 24 }, prompt: 'sport lowered coilover suspension with tight flush wheel-to-fender fitment' },
+      { id: 'slammed_air', name: 'Slammed Air-Ride', brand: 'Air Lift Performance 3P', price: 3600, rarity: 'epic', lvl: 3, offsetY: 16, badge: 'AIR', st: { sty: 12, stn: 40, heat: 6 }, prompt: 'slammed bagged air-ride suspension dropped ultra-low with tucked fenders and slight negative camber' },
+    ],
+    scene: [
+      { id: 'keep_original', name: 'Keep Original', brand: 'Current Photo Scene', price: 0, rarity: 'common', lvl: 1, badge: 'ORIG', st: {}, prompt: 'keep the exact original background environment and lighting from the input photo' },
+      { id: 'underground_garage', name: 'Concrete Garage', brand: 'Safehouse Bay', price: 0, rarity: 'common', lvl: 1, badge: 'GARAGE', st: { sty: 6, heat: 4 }, prompt: 'inside a gritty underground concrete tuning garage with cool overhead silver fluorescent lights, subtle violet reflections, toolboxes and cinematic shadows' },
+      { id: 'sunset_rooftop', name: 'Twilight Rooftop', brand: 'Downtown Car Park', price: 0, rarity: 'rare', lvl: 1, badge: 'DUSK', st: { sty: 8, heat: 4 }, prompt: 'on a high-rise concrete parking rooftop at deep purple twilight overlooking a neon-lit city skyline with cool silver clouds' },
+      { id: 'dockyard', name: 'Industrial Dockyard', brand: 'Harbor Shipping Yard', price: 0, rarity: 'rare', lvl: 2, badge: 'GRIT', st: { sty: 7, heat: 6 }, prompt: 'in a gritty industrial shipping dockyard at night surrounded by weathered cargo containers, cranes, cool silver floodlights and mist' },
+      { id: 'neon_street', name: 'Rain-Slicked Neon', brand: 'Midnight Docks Run', price: 0, rarity: 'epic', lvl: 3, badge: 'NIGHT', st: { sty: 10, heat: 10 }, prompt: 'on a rain-slicked midnight city street with wet asphalt reflections and electric purple and cool cyan neon streetlights, underground street-racing atmosphere' },
+    ],
+    underglow: [
+      { id: 'none', name: 'No Underglow', brand: 'Stealth Mode', price: 0, rarity: 'common', lvl: 1, swatch: '#1e1b2e', st: {}, prompt: '' },
+      { id: 'violet_pulse', name: 'Midnight Violet', brand: 'LED Underbody Kit', price: 450, rarity: 'rare', lvl: 4, swatch: '#a855f7', st: { sty: 8, heat: 12 }, prompt: 'bright electric midnight violet neon underglow lighting the wet asphalt beneath the chassis' },
+      { id: 'cyber_cyan', name: 'Cyber Cyan', brand: 'LED Underbody Kit', price: 450, rarity: 'rare', lvl: 4, swatch: '#38bdf8', st: { sty: 8, heat: 12 }, prompt: 'vivid electric ice-cyan neon underglow reflecting off the pavement under the car' },
+      { id: 'crimson_red', name: 'Crimson Red', brand: 'LED Underbody Kit', price: 450, rarity: 'rare', lvl: 4, swatch: '#e11d48', st: { sty: 8, heat: 12 }, prompt: 'aggressive crimson red neon underglow casting a red glow on the asphalt under the car' },
+      { id: 'silver_ice', name: 'Titanium White', brand: 'Syndicate Special', price: 490, rarity: 'epic', lvl: 5, swatch: '#e2e8f0', st: { sty: 10, heat: 14 }, prompt: 'razor-sharp ice-white silver neon underglow beneath the car' },
+    ],
+  };
+
+  const RARITY_LABEL = { common: 'COMMON', rare: 'RARE', epic: 'EPIC', legendary: 'LEGEND' };
+  const RARITY_HEX = { common: '#94a3b8', rare: '#38bdf8', epic: '#a855f7', legendary: '#e879f9' };
+  const STAT_DEFS = [
+    { k: 'sty', label: 'STYLE', color: '#c084fc' },
+    { k: 'aero', label: 'AERO', color: '#94a3b8' },
+    { k: 'stn', label: 'STANCE', color: '#818cf8' },
+    { k: 'heat', label: 'HEAT', color: '#e879f9' },
+  ];
+
+  const BLACKLIST_RIVALS = [
+    { rank: 1, car: 'BMW M3 GTR E46', driver: 'RAZOR_01', accent: '#7e22ce', secondary: '#cbd5e1', mods: ['Most Wanted 2-Tone', 'BBS LM Diamond', 'Street Widebody', 'GT Wing'], votes: 1428, grade: 'S+' },
+    { rank: 2, car: 'NISSAN SKYLINE R34 GT-R', driver: 'MIDNIGHT_KAI', accent: '#9333ea', secondary: '#94a3b8', mods: ['Midnight Purple', 'Volk TE37 Gunmetal', 'Carbon Lip', 'Sport Lowered'], votes: 1195, grade: 'S' },
+    { rank: 3, car: 'MAZDA RX-7 FD3S', driver: 'APEX_KENJI', accent: '#6d28d9', secondary: '#64748b', mods: ['Forged Carbon', 'Deep Dish Chrome', 'Slammed Air-Ride', 'Midnight Violet'], votes: 984, grade: 'S' },
+    { rank: 4, car: 'MITSUBISHI EVO IX', driver: 'TURBO_EARL', accent: '#475569', secondary: '#cbd5e1', mods: ['Titanium Silver', 'Enkei RPF1', 'GT Wing & Diffuser', 'Concrete Garage'], votes: 842, grade: 'A' },
+    { rank: 5, car: 'PORSCHE 911 GT3', driver: 'BARON_997', accent: '#86198f', secondary: '#94a3b8', mods: ['Crimson Velvet', 'Aero Carbon Disc', 'Carbon Lip', 'Twilight Rooftop'], votes: 761, grade: 'A' },
+  ];
+
+  const CHALLENGES = [
+    { id: 'grade', title: 'Render an A-tier build or better', goal: 1, cash: 2000, rep: 150 },
+    { id: 'legend', title: 'Equip a Legendary part', goal: 1, cash: 1500, rep: 100 },
+    { id: 'respect', title: 'Respect 3 Blacklist rivals', goal: 3, cash: 1000, rep: 100 },
+  ];
+
+  const MAX_PAID_RENDERS = 5;
+  const GRADE_REWARD = {
+    D: [40, 500],
+    C: [60, 800],
+    B: [90, 1200],
+    A: [140, 1800],
+    S: [200, 2500],
+    'S+': [260, 3200],
+  };
+
+  // =========================================================================
+  // 4. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+  // =========================================================================
+  const SAVE_KEY = 'mostwanted_midnight_v1';
+
+  const defaultOwned = () => {
+    const s = new Set(['paint:matte_black', 'rims:rpf1_silver']);
+    Object.entries(MOD_CATALOG).forEach(([c, list]) =>
+      list.forEach((m) => { if (m.price === 0) s.add(`${c}:${m.id}`); })
+    );
+    return s;
+  };
+
+  const state = {
+    activeTab: 'garage',
+    activeCategory: 'paint',
+    rep: 1250,
+    cash: 25000,
+    owned: defaultOwned(),
+    selectedMods: {
+      paint: 'matte_black',
+      rims: 'rpf1_silver',
+      kit: 'stock_clean',
+      stance: 'stock_height',
+      scene: 'keep_original',
+      underglow: 'none',
+    },
+    slots: [null, null, null],
+    day: '',
+    streak: 0,
+    ch: {},
+    respects: 0,
+    rendersToday: 0,
+    voted: {},
+    sfx: true,
+    baseImageBase64: null,
+    baseImageMime: 'image/jpeg',
+    baseImageDataUrl: null,
+    renderedImageDataUrl: null,
+    renderSig: null,
+    compareMode: false,
+    sliderPercent: 50,
+    isRendering: false,
+    cameraStream: null,
+    lastRating: 0,
+  };
+
+  function save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        rep: state.rep,
+        cash: state.cash,
+        owned: [...state.owned],
+        selectedMods: state.selectedMods,
+        slots: state.slots,
+        day: state.day,
+        streak: state.streak,
+        ch: state.ch,
+        respects: state.respects,
+        rendersToday: state.rendersToday,
+        voted: state.voted,
+        sfx: state.sfx,
+      }));
+    } catch (e) {}
+  }
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (!d) return;
+      ['rep', 'cash', 'day', 'streak', 'ch', 'respects', 'rendersToday', 'voted', 'sfx'].forEach((k) => {
+        if (d[k] !== undefined) state[k] = d[k];
+      });
+      if (Array.isArray(d.owned)) d.owned.forEach((x) => state.owned.add(x));
+      if (d.selectedMods) {
+        Object.keys(state.selectedMods).forEach((k) => {
+          if (d.selectedMods[k] && MOD_CATALOG[k].some((m) => m.id === d.selectedMods[k])) {
+            state.selectedMods[k] = d.selectedMods[k];
+          }
+        });
+      }
+      if (Array.isArray(d.slots)) state.slots = [0, 1, 2].map((i) => d.slots[i] || null);
+    } catch (e) {}
+  }
+
+  const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+
+  function rollDay() {
+    const t = dayKey();
+    if (state.day === t) return false;
+    const y = new Date();
+    y.setDate(y.getDate() - 1);
+    state.streak = state.day === dayKey(y) ? Math.min(state.streak + 1, 7) : 1;
+    state.day = t;
+    state.ch = {};
+    state.respects = 0;
+    state.rendersToday = 0;
+    state.voted = {};
+    const bonus = 500 * state.streak;
+    state.cash += bonus;
+    setTimeout(() => showToast(`${state.streak}-DAY STREAK · +${fmt$(bonus)} DAILY BONUS`, 'success'), 900);
+    save();
+    return true;
+  }
+
+  const levelOf = (rep) => 1 + Math.floor(rep / 500);
+  const isOwned = (cat, id) => state.owned.has(`${cat}:${id}`);
+  const catLocked = (cat) => cat.unlockRep && state.rep < cat.unlockRep;
+
+  // =========================================================================
+  // 5. UI HELPERS (TOASTS, TABS, HUD)
+  // =========================================================================
+  function showToast(message, type = 'purple') {
+    const container = document.getElementById('toast-container');
+    const el = document.createElement('div');
+    const styles = {
+      purple: 'bg-gunmetal/95 border-purple-400 text-purple-200 shadow-[0_0_20px_rgba(147,51,234,0.35)]',
+      success: 'bg-[#121024]/95 border-slate-200 text-slate-100 shadow-[0_0_20px_rgba(192,132,252,0.4)]',
+      error: 'bg-rose-950/95 border-rose-500 text-rose-200',
+    };
+    el.className = `px-3.5 py-2 rounded-lg border font-mono text-[11px] font-bold tracking-wide uppercase backdrop-blur-md transition-all duration-300 text-center ${styles[type] || styles.purple}`;
+    el.textContent = message;
+    container.appendChild(el);
+    while (container.children.length > 3) container.firstChild.remove();
+    setTimeout(() => {
+      el.classList.add('opacity-0', '-translate-y-2');
+      setTimeout(() => el.remove(), 300);
+    }, 2800);
+  }
+
+  function toggleSfx() {
+    const on = SoundFX.toggle();
+    state.sfx = on;
+    save();
+    document.getElementById('sfx-icon-on').classList.toggle('hidden', !on);
+    document.getElementById('sfx-icon-off').classList.toggle('hidden', on);
+    if (on) SoundFX.click();
+    showToast(on ? 'GARAGE SOUND FX: ON' : 'GARAGE SOUND FX: MUTED');
+  }
+
+  function switchTab(tab) {
+    SoundFX.click();
+    buzz(8);
+    state.activeTab = tab;
+    ['garage', 'blacklist', 'builds', 'shop'].forEach((t) => {
+      const sec = document.getElementById(`tab-${t}`);
+      const nav = document.getElementById(`nav-${t}`);
+      const on = t === tab;
+      sec.classList.toggle('hidden', !on);
+      sec.classList.toggle('flex', on);
+      nav.classList.toggle('text-purple-300', on);
+      nav.classList.toggle('border-purple-400', on);
+      nav.classList.toggle('text-slate-400', !on);
+      nav.classList.toggle('border-transparent', !on);
+    });
+    document.querySelector('main').scrollTop = 0;
+    if (tab === 'blacklist') {
+      document.getElementById('blacklist-dot').classList.add('hidden');
+      renderBlacklist();
+    } else if (tab === 'builds') {
+      renderSlots();
+    } else if (tab === 'shop') {
+      renderShopBuild();
+    }
+  }
+
+  function updateHUD(flashCash) {
+    const lvl = levelOf(state.rep);
+    document.getElementById('hud-level').textContent = lvl;
+    document.getElementById('hud-level-bar').style.width = `${((state.rep % 500) / 500) * 100}%`;
+    document.getElementById('hud-cash').textContent = fmt$(state.cash);
+    if (flashCash) {
+      const b = document.getElementById('hud-cash-badge');
+      b.classList.add('scale-110', 'border-purple-400', 'bg-purple-600/30');
+      setTimeout(() => b.classList.remove('scale-110', 'border-purple-400', 'bg-purple-600/30'), 350);
+    }
+    const left = Math.max(0, MAX_PAID_RENDERS - state.rendersToday);
+    document.getElementById('render-reward-hint').textContent = left
+      ? `PAID RENDERS LEFT TODAY: ${left} · EARN CASH + REP BY TIER`
+      : 'DAILY RENDER PAYOUTS USED · RENDERS STILL FREE';
+  }
+
+  // =========================================================================
+  // 6. PROGRESSION, CHALLENGES & CEREMONIES
+  // =========================================================================
+  const ceremonyQueue = [];
+
+  function award(rep, cash) {
+    const before = levelOf(state.rep);
+    const hadGlow = state.rep >= 1500;
+    state.rep += rep;
+    state.cash += cash;
+    const after = levelOf(state.rep);
+    updateHUD(cash > 0);
+
+    for (let l = before + 1; l <= after; l++) {
+      const parts = [];
+      Object.entries(MOD_CATALOG).forEach(([c, list]) =>
+        list.forEach((m) => { if (m.lvl === l) parts.push(m); })
+      );
+      const glowNow = !hadGlow && state.rep >= 1500 && l === 4;
+      ceremonyQueue.push({
+        kicker: glowNow ? 'CATEGORY UNLOCKED' : 'LEVEL UP',
+        title: glowNow ? 'NEON UNDERGLOW' : `LEVEL ${l}`,
+        sub: glowNow
+          ? `Level ${l} reached. Light up the asphalt.`
+          : (parts.length ? 'New parts available in the Garage' : 'Your rep is growing on the streets'),
+        parts,
+      });
+    }
+    if (after > before) {
+      renderCategoryTabs();
+      renderPartsDeck();
+      playNextCeremony();
+    }
+    save();
+  }
+
+  function playNextCeremony() {
+    const el = document.getElementById('ceremony');
+    if (!el.classList.contains('hidden') || !ceremonyQueue.length) return;
+    const c = ceremonyQueue.shift();
+    document.getElementById('cer-kicker').firstElementChild.textContent = c.kicker;
+    const t = document.getElementById('cer-title');
+    t.textContent = c.title;
+    t.classList.remove('flicker');
+    void t.offsetWidth;
+    t.classList.add('flicker');
+    document.getElementById('cer-sub').textContent = c.sub;
+    document.getElementById('cer-list').innerHTML = c.parts.map((p) =>
+      `<span class="px-2 py-1 rounded border font-mono text-[10px] bg-pitch/60" style="border-color:${RARITY_HEX[p.rarity]};color:${RARITY_HEX[p.rarity]}">${p.name}</span>`
+    ).join('');
+    el.classList.remove('hidden');
+    const pop = el.querySelector('.pop');
+    pop.classList.remove('pop');
+    void pop.offsetWidth;
+    pop.classList.add('pop');
+    SoundFX.fanfare();
+    buzz([40, 60, 40, 60, 120]);
+  }
+
+  function closeCeremony() {
+    SoundFX.click();
+    document.getElementById('ceremony').classList.add('hidden');
+    setTimeout(playNextCeremony, 250);
+  }
+
+  function advance(id, value) {
+    const def = CHALLENGES.find((c) => c.id === id);
+    if (!def || state.ch[id + '_done']) return;
+    state.ch[id] = Math.max(state.ch[id] || 0, value);
+    if (state.ch[id] >= def.goal) {
+      state.ch[id + '_done'] = true;
+      setTimeout(() => {
+        SoundFX.cash();
+        showToast(`JOB DONE · +${fmt$(def.cash)} +${def.rep} REP`, 'success');
+        award(def.rep, def.cash);
+      }, 600);
+    }
+    save();
+    if (state.activeTab === 'blacklist') renderBlacklist();
+  }
+
+  // =========================================================================
+  // 7. BUILD STATS & RATING
+  // =========================================================================
+  function getSelectedModObj(catId) {
+    return MOD_CATALOG[catId].find((m) => m.id === state.selectedMods[catId]) || MOD_CATALOG[catId][0];
+  }
+
+  function activeMod(catId) {
+    const cat = MOD_CATEGORIES.find((c) => c.id === catId);
+    return catLocked(cat) ? MOD_CATALOG[catId][0] : getSelectedModObj(catId);
+  }
+
+  function buildStats() {
+    const s = { sty: 20, aero: 20, stn: 20, heat: 10 };
+    MOD_CATEGORIES.forEach((c) => {
+      const m = activeMod(c.id);
+      Object.entries(m.st || {}).forEach(([k, v]) => (s[k] += v));
+    });
+    Object.keys(s).forEach((k) => (s[k] = Math.min(100, s[k])));
+    const rating = Math.round(((s.sty * 1.2 + s.aero + s.stn + s.heat * 0.8) / 4) * 10);
+    const grade = rating < 300 ? 'D' : rating < 450 ? 'C' : rating < 600 ? 'B' : rating < 750 ? 'A' : rating < 880 ? 'S' : 'S+';
+    return { s, rating, grade };
+  }
+
+  const buildSig = () => MOD_CATEGORIES.map((c) => activeMod(c.id).id).join('|');
+
+  function renderStats() {
+    const { s, rating, grade } = buildStats();
+    document.getElementById('stat-bars').innerHTML = STAT_DEFS.map((d) => `
+      <div>
+        <div class="flex justify-between font-mono text-[8px] text-slate-400">
+          <span>${d.label}</span>
+          <span class="text-slate-100">${s[d.k]}</span>
+        </div>
+        <div class="h-1.5 rounded-full bg-pitch border border-slate-700/50 overflow-hidden mt-0.5">
+          <div class="stat-fill h-full rounded-full" data-w="${s[d.k]}" style="width:0;background:${d.color};box-shadow:0 0 8px ${d.color}"></div>
+        </div>
+      </div>`).join('');
+
+    requestAnimationFrame(() =>
+      document.querySelectorAll('#stat-bars .stat-fill').forEach((el) => (el.style.width = el.dataset.w + '%'))
+    );
+
+    const gEl = document.getElementById('grade-letter');
+    if (gEl.textContent !== grade) {
+      gEl.textContent = grade;
+      gEl.animate?.([{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 350, easing: 'cubic-bezier(.2,1.4,.4,1)' });
+    }
+    const gradeColors = {
+      D: '#94a3b8',
+      C: '#cbd5e1',
+      B: '#38bdf8',
+      A: '#c084fc',
+      S: '#e879f9',
+      'S+': '#f5d0fe',
+    };
+    gEl.style.color = gradeColors[grade];
+    gEl.style.textShadow = ['A', 'S', 'S+'].includes(grade)
+      ? `0 0 14px ${gradeColors[grade]}`
+      : 'none';
+
+    const numEl = document.getElementById('rating-num');
+    const from = state.lastRating;
+    const t0 = performance.now();
+    state.lastRating = rating;
+    const step = (t) => {
+      const p = Math.min(1, (t - t0) / 500);
+      numEl.textContent = Math.round(from + (rating - from) * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // =========================================================================
+  // 8. GARAGE DECK & BUY SHEET
+  // =========================================================================
+  function renderCategoryTabs() {
+    const box = document.getElementById('mod-category-tabs');
+    box.innerHTML = MOD_CATEGORIES.map((cat) => {
+      const on = state.activeCategory === cat.id;
+      const locked = catLocked(cat);
+      return `<button data-cat="${cat.id}" class="shrink-0 px-3 py-1.5 rounded-lg font-display font-bold text-xs tracking-wider uppercase flex items-center gap-1.5 transition active:scale-95 border ${
+        on
+          ? 'bg-gradient-to-r from-purple-700 to-violet-600 text-white border-slate-200/45 shadow-md shadow-purple-700/35'
+          : 'bg-titanium/85 text-slate-300 border-slate-500/25 hover:border-purple-500/40'
+      }">${cat.label}${locked ? '<svg class="w-3 h-3 text-slate-300" viewBox="0 0 24 24" fill="currentColor"><path d="M6 10V8a6 6 0 1112 0v2h1v12H5V10h1zm2 0h8V8a4 4 0 10-8 0v2z"/></svg>' : ''}</button>`;
+    }).join('');
+    box.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+      SoundFX.click();
+      buzz(6);
+      state.activeCategory = b.dataset.cat;
+      renderCategoryTabs();
+      renderPartsDeck();
+    }));
+  }
+
+  function renderPartsDeck() {
+    const cat = MOD_CATEGORIES.find((c) => c.id === state.activeCategory);
+    const deck = document.getElementById('mod-parts-deck');
+    document.getElementById('current-category-title').textContent = cat.fullTitle;
+    document.getElementById('current-category-selected').textContent = getSelectedModObj(cat.id).name;
+
+    if (catLocked(cat)) {
+      const need = cat.unlockRep - state.rep;
+      deck.innerHTML = `
+        <div class="w-full rounded-xl bg-pitch/80 border border-purple-500/40 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-base text-purple-300 uppercase">LOCKED · REACH LEVEL ${levelOf(cat.unlockRep)}</div>
+            <p class="text-[11px] text-slate-400 mt-0.5">Earn <span class="text-white font-bold">${need.toLocaleString()} more REP</span> from renders, jobs and rival respect.</p>
+          </div>
+          <button onclick="switchTab('blacklist')" class="shrink-0 px-3 py-2 rounded-lg bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-purple-300/35 font-display font-bold text-xs tracking-wider uppercase active:scale-95 transition">JOBS →</button>
+        </div>`;
+      return;
+    }
+
+    const lvl = levelOf(state.rep);
+    deck.innerHTML = MOD_CATALOG[cat.id].map((item) => {
+      const sel = state.selectedMods[cat.id] === item.id;
+      const owned = isOwned(cat.id, item.id);
+      const locked = lvl < item.lvl;
+      const visual = item.swatch
+        ? `<div class="w-full h-9 rounded-lg border border-slate-300/25 shadow-inner mb-1.5" style="background:${item.swatch}"></div>`
+        : `<div class="w-full h-9 rounded-lg bg-pitch/70 border border-slate-500/25 mb-1.5 flex items-center justify-center"><span class="font-mono font-bold text-[10px] tracking-widest rar-text">${item.badge || 'MOD'}</span></div>`;
+      const foot = locked
+        ? `<span class="text-slate-400">LV ${item.lvl} 🔒</span>`
+        : sel
+          ? `<span class="text-purple-300 font-bold">EQUIPPED</span>`
+          : owned
+            ? `<span class="text-slate-300">OWNED</span>`
+            : `<span class="text-white">${fmt$(item.price)}</span>`;
+      return `
+        <button data-id="${item.id}" class="part-card rar-${item.rarity} ${sel ? 'sel' : ''} ${locked ? 'locked' : ''} snap-start shrink-0 w-[116px] rounded-xl p-2.5 flex flex-col justify-between text-left transition active:scale-95">
+          <span class="font-mono text-[8px] font-bold tracking-widest rar-text mb-1">${RARITY_LABEL[item.rarity]}</span>
+          ${visual}
+          <div>
+            <div class="font-display font-bold text-sm leading-tight uppercase text-slate-100 truncate">${item.name}</div>
+            <div class="font-mono text-[9px] mt-0.5">${foot}</div>
+          </div>
+        </button>`;
+    }).join('');
+    deck.querySelectorAll('button[data-id]').forEach((b) => (b.onclick = () => tapPart(cat, MOD_CATALOG[cat.id].find((m) => m.id === b.dataset.id))));
+  }
+
+  function tapPart(cat, item) {
+    if (levelOf(state.rep) < item.lvl) {
+      SoundFX.deny();
+      buzz([30, 40, 30]);
+      showToast(`REACH LEVEL ${item.lvl} TO UNLOCK ${item.name}`, 'error');
+      return;
+    }
+    if (isOwned(cat.id, item.id)) {
+      equip(cat, item);
+      return;
+    }
+    openBuySheet(cat, item);
+  }
+
+  function equip(cat, item) {
+    if (state.selectedMods[cat.id] === item.id) return;
+    state.selectedMods[cat.id] = item.id;
+    ({ spray: SoundFX.spray, wrench: SoundFX.wrench, air: SoundFX.air }[cat.sfx] || SoundFX.click)();
+    buzz(14);
+    if (item.rarity === 'legendary') advance('legend', 1);
+    renderPartsDeck();
+    updateLiveGarageFeedback();
+    save();
+  }
+
+  function openBuySheet(cat, item) {
+    SoundFX.click();
+    const gains = Object.entries(item.st || {}).map(([k, v]) => {
+      const d = STAT_DEFS.find((x) => x.k === k);
+      return `<span class="px-1.5 py-0.5 rounded bg-pitch/80 border border-slate-600/35 font-mono text-[10px]" style="color:${d.color}">+${v} ${d.label}</span>`;
+    }).join('');
+    const canAfford = state.cash >= item.price;
+    const sheet = document.getElementById('sheet');
+    sheet.className = `sheet rar-${item.rarity} absolute left-0 right-0 bottom-0 z-40 rounded-t-2xl bg-gunmetal border-t-2 p-4 pb-5 shadow-2xl`;
+    sheet.style.borderColor = RARITY_HEX[item.rarity];
+    sheet.innerHTML = `
+      <div class="mx-auto w-10 h-1 rounded-full bg-slate-500/40 mb-3"></div>
+      <div class="flex items-start gap-3">
+        <div class="w-14 h-14 shrink-0 rounded-xl border border-slate-400/30 flex items-center justify-center" style="background:${item.swatch || 'rgba(5,5,7,.75)'}">${item.swatch ? '' : `<span class="font-mono text-[10px] font-bold rar-text">${item.badge}</span>`}</div>
+        <div class="min-w-0">
+          <span class="font-mono text-[9px] font-bold tracking-widest rar-text">${RARITY_LABEL[item.rarity]} · ${cat.label}</span>
+          <h3 class="font-display font-extrabold italic text-2xl silver-text uppercase leading-none">${item.name}</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">${item.brand}</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-3">${gains || '<span class="font-mono text-[10px] text-slate-400">COSMETIC ONLY</span>'}</div>
+      <div class="mt-3 flex items-center justify-between rounded-lg bg-pitch/70 border border-slate-500/25 px-3 py-2 font-mono text-[11px]">
+        <span class="text-slate-400">PRICE <span class="text-white font-bold">${fmt$(item.price)}</span></span>
+        <span class="text-slate-400">AFTER <span class="${canAfford ? 'text-purple-300' : 'text-rose-400'} font-bold">${fmt$(state.cash - item.price)}</span></span>
+      </div>
+      <div class="grid grid-cols-[1fr_auto] gap-2 mt-3">
+        <button id="buy-btn" class="py-3 rounded-xl font-display font-extrabold italic text-lg tracking-widest uppercase active:scale-95 transition border ${canAfford ? 'bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border-slate-200/30' : 'bg-titanium text-slate-500 border-slate-600/30'}">${canAfford ? 'BUY & EQUIP' : 'NOT ENOUGH CASH'}</button>
+        <button onclick="closeSheet()" class="px-4 rounded-xl bg-titanium border border-slate-500/30 text-slate-300 font-display font-bold uppercase">CANCEL</button>
+      </div>`;
+
+    document.getElementById('buy-btn').onclick = () => {
+      if (state.cash < item.price) {
+        SoundFX.deny();
+        buzz([30, 40, 30]);
+        showToast('RENDER BUILDS & FINISH JOBS TO EARN CASH', 'error');
+        return;
+      }
+      state.cash -= item.price;
+      state.owned.add(`${cat.id}:${item.id}`);
+      SoundFX.cash();
+      buzz([20, 30, 50]);
+      updateHUD(true);
+      closeSheet();
+      equip(cat, item);
+      showToast(`${item.name} ADDED TO YOUR GARAGE`, 'success');
+    };
+
+    document.getElementById('sheet-backdrop').classList.remove('hidden');
+    requestAnimationFrame(() => sheet.classList.add('open'));
+  }
+
+  function closeSheet() {
+    document.getElementById('sheet').classList.remove('open');
+    document.getElementById('sheet-backdrop').classList.add('hidden');
+  }
+
+  function updateLiveGarageFeedback() {
+    const paint = activeMod('paint');
+    const stance = activeMod('stance');
+    const glow = activeMod('underglow');
+
+    document.getElementById('active-paint-dot').style.background = paint.swatch;
+    const glowColor = glow.id !== 'none'
+      ? glow.swatch
+      : (paint.swatch.startsWith('#') ? '#9333ea' : '#a855f7');
+    document.getElementById('viewport-ambient-glow').style.background = `radial-gradient(circle at 50% 85%, ${glowColor} 0%, transparent 68%)`;
+
+    const body = document.getElementById('svg-car-body');
+    if (paint.id === 'mw_livery' || paint.id === 'midnight_purple') {
+      body.setAttribute('fill', 'url(#mwTwoTone)');
+    } else if (paint.id === 'dark_silver') {
+      body.setAttribute('fill', '#94a3b8');
+    } else if (paint.swatch.startsWith('#')) {
+      body.setAttribute('fill', paint.id === 'matte_black' ? '#272736' : paint.swatch);
+    } else {
+      body.setAttribute('fill', '#1f1d2b');
+    }
+
+    const sg = document.getElementById('svg-underglow');
+    sg.setAttribute('fill', glowColor);
+    sg.setAttribute('opacity', glow.id !== 'none' ? '0.75' : '0.32');
+
+    applyStancePreview();
+    document.getElementById('active-spec-summary').textContent = `${paint.name} · ${activeMod('rims').name}`;
+    document.getElementById('hud-stance-label').textContent = stance.name;
+    document.getElementById('stale-pill').classList.toggle('hidden', !state.renderedImageDataUrl || state.renderSig === buildSig());
+    renderStats();
+  }
+
+  function applyStancePreview() {
+    const off = activeMod('stance').offsetY || 0;
+    const showingFullRender = state.renderedImageDataUrl && !state.compareMode;
+    const useOff = state.renderedImageDataUrl ? 0 : off;
+    document.getElementById('base-car-wrapper').style.transform = showingFullRender || !useOff
+      ? 'none'
+      : `translateY(${useOff}px) scale(${1 + useOff / 220})`;
+  }
+
+  // =========================================================================
+  // 9. IMAGE PROCESSING, STARTER CAR & OFFLINE DEMO FALLBACK
+  // =========================================================================
+  const loadImg = (src) => new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = rej;
+    i.src = src;
+  });
+
+  async function normalizeImageToJpegBase64(dataUrl, maxDim = 1024, q = 0.88) {
+    const img = await loadImg(dataUrl);
+    let w = img.width;
+    let h = img.height;
+    if (w > maxDim || h > maxDim) {
+      const r = Math.min(maxDim / w, maxDim / h);
+      w = Math.round(w * r);
+      h = Math.round(h * r);
+    }
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    cv.getContext('2d').drawImage(img, 0, 0, w, h);
+    const out = cv.toDataURL('image/jpeg', q);
+    return { dataUrl: out, base64: out.split(',')[1], mimeType: 'image/jpeg' };
+  }
+
+  function setBaseCarImage(dataUrl, base64, mimeType) {
+    Object.assign(state, {
+      baseImageDataUrl: dataUrl,
+      baseImageBase64: base64,
+      baseImageMime: mimeType,
+      renderedImageDataUrl: null,
+      renderSig: null,
+      compareMode: false,
+    });
+    const img = document.getElementById('base-car-img');
+    img.src = dataUrl;
+    img.classList.remove('hidden');
+    document.getElementById('svg-car-fallback').classList.add('hidden');
+    updateCompareUI();
+    updateLiveGarageFeedback();
+  }
+
+  function handlePhotoUpload(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    SoundFX.click();
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      try {
+        const n = await normalizeImageToJpegBase64(e.target.result);
+        setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
+        showToast('CAR PHOTO LOADED · READY TO MOD', 'success');
+        buzz(20);
+      } catch (err) {
+        showToast('FAILED TO PROCESS PHOTO', 'error');
+      }
+    };
+    reader.readAsDataURL(file);
+    event.target.value = '';
+  }
+
+  const STARTER_PROMPTS = [
+    'A photorealistic stock dark silver 2005 European sports coupe parked in an outdoor asphalt parking lot, front 45-degree three-quarter angle, overcast daylight, clean OEM silver wheels, sharp automotive photography, no text',
+    'A photorealistic stock metallic silver 1999 Japanese sports coupe parked on a quiet city street curb, front 45-degree three-quarter angle, cool twilight daylight, factory alloy wheels, sharp DSLR car photo, no text',
+    'A photorealistic stock gunmetal dark grey modern sports coupe parked in a clean concrete lot, front 45-degree three-quarter angle, overcast lighting, OEM factory trim, crisp automotive photography, no text',
+  ];
+  let starterIndex = 0;
+
+  async function generateStarterCar(manual = false) {
+    if (manual) SoundFX.click();
+    const status = document.getElementById('starter-status-text');
+    if (status) status.textContent = 'GENERATING STARTER CAR VIA AI...';
+    if (manual) showToast('GENERATING NEW STARTER CAR...');
+    const prompt = STARTER_PROMPTS[starterIndex++ % STARTER_PROMPTS.length];
+    try {
+      const result = await fetchWithBackoff(GEMINI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '16:9' } },
+        }),
+      });
+      const part = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+      if (!part) throw new Error('No image');
+      const n = await normalizeImageToJpegBase64(`data:${part.inlineData.mimeType};base64,${part.inlineData.data}`);
+      setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
+      if (manual) showToast('STARTER CAR READY IN GARAGE', 'success');
+    } catch (err) {
+      if (status) {
+        status.textContent = 'AI OFFLINE · UPLOAD A PHOTO OR RENDER IN DEMO MODE';
+        status.classList.remove('animate-pulse');
+      }
+      if (manual) showToast('AI OFFLINE · UPLOAD A PHOTO INSTEAD', 'error');
+    }
+  }
+
+  async function svgCarDataUrl() {
+    const svg = document.querySelector('#svg-car-fallback svg').cloneNode(true);
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    svg.setAttribute('width', '800');
+    svg.setAttribute('height', '360');
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  }
+
+  async function demoRender() {
+    const W = 1024;
+    const H = 576;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d');
+    const scene = activeMod('scene');
+    const paint = activeMod('paint');
+    const glow = activeMod('underglow');
+    const stance = activeMod('stance');
+
+    const SCENE = {
+      keep_original: ['#1c1a29', '#050507'],
+      neon_street: ['#3b0764', '#050507'],
+      underground_garage: ['#334155', '#09080f'],
+      sunset_rooftop: ['#581c87', '#0f172a'],
+      dockyard: ['#334155', '#09080f'],
+    }[scene.id];
+
+    if (state.baseImageDataUrl) {
+      const img = await loadImg(state.baseImageDataUrl);
+      const r = Math.max(W / img.width, H / img.height);
+      const w = img.width * r;
+      const h = img.height * r;
+      ctx.filter = 'contrast(1.14) saturate(1.2)';
+      ctx.drawImage(img, (W - w) / 2, (H - h) / 2 + (stance.offsetY || 0) * 1.5, w, h);
+      ctx.filter = 'none';
+      if (scene.id !== 'keep_original') {
+        ctx.globalCompositeOperation = 'soft-light';
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, SCENE[0]);
+        g.addColorStop(1, SCENE[1]);
+        ctx.fillStyle = g;
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+      }
+      const tint = paint.id === 'mw_livery' || paint.id === 'midnight_purple'
+        ? '#7e22ce'
+        : paint.id === 'dark_silver'
+          ? '#94a3b8'
+          : paint.id === 'forged_carbon'
+            ? '#272736'
+            : paint.swatch;
+      ctx.globalCompositeOperation = 'color';
+      const pg = ctx.createRadialGradient(W / 2, H * 0.58, 40, W / 2, H * 0.58, W * 0.42);
+      pg.addColorStop(0, tint);
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = pg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    } else {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, SCENE[0]);
+      g.addColorStop(1, SCENE[1]);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(5,5,7,.55)';
+      ctx.fillRect(0, H * 0.72, W, H * 0.28);
+      const car = await loadImg(await svgCarDataUrl());
+      ctx.drawImage(car, (W - 820) / 2, H * 0.2 + (stance.offsetY || 0) * 2, 820, 369);
+    }
+
+    if (glow.id !== 'none') {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.save();
+      ctx.translate(W / 2, H * 0.84);
+      ctx.scale(1, 0.16);
+      const ug = ctx.createRadialGradient(0, 0, 10, 0, 0, W * 0.42);
+      ug.addColorStop(0, glow.swatch);
+      ug.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = ug;
+      ctx.beginPath();
+      ctx.arc(0, 0, W * 0.42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.globalCompositeOperation = 'multiply';
+    const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7);
+    v.addColorStop(0, '#fff');
+    v.addColorStop(1, '#262335');
+    ctx.fillStyle = v;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.font = '700 16px "JetBrains Mono", monospace';
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(5,5,7,.75)';
+    ctx.fillRect(W - 250, H - 40, 236, 26);
+    ctx.fillStyle = '#c084fc';
+    ctx.fillText('DEMO RENDER · AI OFFLINE', W - 22, H - 21);
+    return cv.toDataURL('image/jpeg', 0.9);
+  }
+
+  // =========================================================================
+  // 10. AI RENDER ENGINE + GARAGE DOOR REVEAL
+  // =========================================================================
+  async function renderModifiedBuild() {
+    if (state.isRendering) return;
+    state.isRendering = true;
+    SoundFX.rev();
+    buzz([30, 30, 60]);
+
+    const door = document.getElementById('door');
+    const txt = document.getElementById('render-loading-text');
+    const btn = document.getElementById('render-build-btn');
+    btn.disabled = true;
+    btn.classList.add('opacity-60');
+
+    setTimeout(() => SoundFX.door(), 250);
+    door.classList.add('down');
+
+    const steps = ['INSTALLING PARTS...', 'BOLTING ON RIMS...', 'DIALING IN STANCE...', 'LAYING DOWN PAINT...', 'SETTING THE SCENE...'];
+    let si = 0;
+    txt.textContent = steps[0];
+    const timer = setInterval(() => (txt.textContent = steps[++si % steps.length]), 1300);
+    const t0 = performance.now();
+
+    let url = null;
+    let demo = false;
+    try {
+      const m = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.id, activeMod(c.id)]));
+      const instr = [
+        `Paint/Wrap: ${m.paint.prompt}.`,
+        `Wheels: ${m.rims.prompt}.`,
+        `Body kit: ${m.kit.prompt}.`,
+        `Suspension: ${m.stance.prompt}.`,
+        m.underglow.prompt ? `Underglow: ${m.underglow.prompt}.` : 'No underglow lighting.',
+        `Environment: ${m.scene.prompt}.`,
+      ].join(' ');
+
+      const parts = state.baseImageBase64
+        ? [
+            { text: `Modify this exact car photo into a photorealistic custom street-racing build. Strictly preserve the car make, model, camera angle, perspective and proportions. Apply these modifications with realistic reflections, shadows and automotive lighting: ${instr} Keep it 100% photorealistic with no text, logos or watermarks.` },
+            { inlineData: { mimeType: state.baseImageMime, data: state.baseImageBase64 } },
+          ]
+        : [
+            { text: `A photorealistic custom street-racing sports coupe at a front 45-degree three-quarter angle with these modifications: ${instr} Dramatic night automotive photography, sharp details, no text or logos.` },
+          ];
+
+      const result = await fetchWithBackoff(GEMINI_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts }],
+          generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '16:9' } },
+        }),
+      });
+      const ip = result?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData);
+      if (!ip) throw new Error('No image');
+      url = `data:${ip.inlineData.mimeType};base64,${ip.inlineData.data}`;
+      if (!state.baseImageDataUrl) {
+        const n = await normalizeImageToJpegBase64(url);
+        setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
+      }
+    } catch (err) {
+      try {
+        url = await demoRender();
+        demo = true;
+      } catch (e2) {
+        url = null;
+      }
+    }
+
+    const elapsed = performance.now() - t0;
+    if (elapsed < 2200) await wait(2200 - elapsed);
+    clearInterval(timer);
+
+    if (!url) {
+      door.classList.remove('down');
+      showToast('RENDER FAILED · TRY AGAIN', 'error');
+    } else {
+      Object.assign(state, { renderedImageDataUrl: url, renderSig: buildSig(), compareMode: true, sliderPercent: 50 });
+      document.getElementById('rendered-car-img').src = url;
+      updateCompareUI();
+      updateLiveGarageFeedback();
+      await wait(80);
+      door.classList.remove('down');
+      await wait(650);
+
+      const fl = document.getElementById('flash');
+      fl.classList.remove('flash');
+      void fl.offsetWidth;
+      fl.classList.add('flash');
+
+      const { rating, grade } = buildStats();
+      document.getElementById('stamp-grade').textContent = grade;
+      document.getElementById('stamp-rating').textContent = rating;
+      const sw = document.getElementById('stamp-wrap');
+      const st = document.getElementById('stamp');
+      sw.classList.remove('hidden');
+      st.classList.remove('stamp');
+      void st.offsetWidth;
+      st.classList.add('stamp');
+
+      SoundFX.chime();
+      buzz([20, 40, 80]);
+      setTimeout(() => sw.classList.add('hidden'), 1900);
+
+      if (state.rendersToday < MAX_PAID_RENDERS) {
+        state.rendersToday++;
+        const [r, c] = GRADE_REWARD[grade];
+        setTimeout(() => {
+          SoundFX.cash();
+          showToast(`${grade} TIER PAYOUT · +${fmt$(c)} +${r} REP`, 'success');
+          award(r, c);
+        }, 1200);
+      }
+      if (['A', 'S', 'S+'].includes(grade)) advance('grade', 1);
+      if (demo) setTimeout(() => showToast('DEMO RENDER · AI OFFLINE FALLBACK', 'purple'), 2400);
+      save();
+    }
+
+    btn.disabled = false;
+    btn.classList.remove('opacity-60');
+    state.isRendering = false;
+    updateHUD();
+  }
+
+  // =========================================================================
+  // 11. BEFORE / AFTER SLIDER & 3D VIEWPORT TILT
+  // =========================================================================
+  function toggleCompareMode() {
+    if (!state.renderedImageDataUrl) return;
+    SoundFX.click();
+    buzz(8);
+    state.compareMode = !state.compareMode;
+    updateCompareUI();
+    applyStancePreview();
+  }
+
+  function updateCompareUI() {
+    const has = Boolean(state.renderedImageDataUrl);
+    const hud = document.getElementById('hud-compare-btn');
+    const layer = document.getElementById('rendered-car-layer');
+    const line = document.getElementById('compare-slider-line');
+
+    hud.classList.toggle('hidden', !has);
+    hud.classList.toggle('flex', has);
+    if (!has) {
+      layer.classList.add('hidden');
+      line.classList.add('hidden');
+      return;
+    }
+
+    layer.classList.remove('hidden');
+    if (state.compareMode) {
+      layer.style.clipPath = `inset(0 0 0 ${state.sliderPercent}%)`;
+      line.style.left = `${state.sliderPercent}%`;
+      line.classList.remove('hidden');
+      hud.classList.add('bg-purple-600', 'text-white', 'border-slate-200/50');
+      hud.classList.remove('bg-purple-600/25', 'text-purple-200');
+    } else {
+      layer.style.clipPath = 'none';
+      line.classList.add('hidden');
+      hud.classList.remove('bg-purple-600', 'text-white', 'border-slate-200/50');
+      hud.classList.add('bg-purple-600/25', 'text-purple-200');
+    }
+  }
+
+  function initViewportEvents() {
+    const vp = document.getElementById('car-viewport');
+    const tilt = document.getElementById('tilt');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let dragging = false;
+
+    const setPct = (x) => {
+      const r = vp.getBoundingClientRect();
+      state.sliderPercent = Math.max(4, Math.min(96, ((x - r.left) / r.width) * 100));
+      updateCompareUI();
+    };
+
+    vp.addEventListener('pointerdown', (e) => {
+      if (!state.compareMode || !state.renderedImageDataUrl) return;
+      dragging = true;
+      tilt.style.transform = 'scale(1.04)';
+      setPct(e.clientX);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (dragging) {
+        setPct(e.clientX);
+        return;
+      }
+      if (reduce || e.pointerType !== 'mouse') return;
+      const r = vp.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        tilt.style.transform = 'scale(1.04)';
+        return;
+      }
+      const nx = (e.clientX - r.left) / r.width - 0.5;
+      const ny = (e.clientY - r.top) / r.height - 0.5;
+      tilt.style.transform = `scale(1.06) rotateY(${nx * 6}deg) rotateX(${-ny * 4}deg)`;
+    });
+
+    window.addEventListener('pointerup', () => (dragging = false));
+    window.addEventListener('pointercancel', () => (dragging = false));
+    vp.addEventListener('touchmove', (e) => { if (dragging) e.preventDefault(); }, { passive: false });
+    vp.addEventListener('mouseleave', () => (tilt.style.transform = 'scale(1.04)'));
+  }
+
+  // =========================================================================
+  // 12. GUIDED CAMERA OVERLAY
+  // =========================================================================
+  async function openCameraGuide() {
+    SoundFX.click();
+    document.getElementById('camera-guide-modal').classList.remove('hidden');
+    const video = document.getElementById('camera-video');
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        state.cameraStream = stream;
+        video.srcObject = stream;
+        video.classList.remove('hidden');
+      } catch (e) {
+        video.classList.add('hidden');
+      }
+    }
+  }
+
+  function closeCameraGuide() {
+    document.getElementById('camera-guide-modal').classList.add('hidden');
+    const video = document.getElementById('camera-video');
+    if (state.cameraStream) {
+      state.cameraStream.getTracks().forEach((t) => t.stop());
+      state.cameraStream = null;
+      video.srcObject = null;
+      video.classList.add('hidden');
+    }
+  }
+
+  async function triggerCameraSnapOrUpload() {
+    const video = document.getElementById('camera-video');
+    if (state.cameraStream && video.videoWidth > 0) {
+      SoundFX.click();
+      buzz(30);
+      const cv = document.createElement('canvas');
+      cv.width = video.videoWidth;
+      cv.height = video.videoHeight;
+      cv.getContext('2d').drawImage(video, 0, 0);
+      const n = await normalizeImageToJpegBase64(cv.toDataURL('image/jpeg', 0.9));
+      setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
+      closeCameraGuide();
+      showToast('PHOTO CAPTURED', 'success');
+    } else {
+      closeCameraGuide();
+      document.getElementById('car-file-input').click();
+    }
+  }
+
+  // =========================================================================
+  // 13. BLACKLIST TAB (DAILY HEAT JOBS & RIVAL RESPECT)
+  // =========================================================================
+  function msToMidnight() {
+    const n = new Date();
+    const m = new Date(n);
+    m.setHours(24, 0, 0, 0);
+    return m - n;
+  }
+
+  function tickTimer() {
+    const ms = msToMidnight();
+    const h = Math.floor(ms / 3.6e6);
+    const m = Math.floor((ms % 3.6e6) / 6e4);
+    const s = Math.floor((ms % 6e4) / 1000);
+    document.getElementById('reset-timer').textContent = [h, m, s].map((x) => String(x).padStart(2, '0')).join(':');
+    if (rollDay()) {
+      updateHUD(true);
+      if (state.activeTab === 'blacklist') renderBlacklist();
+    }
+  }
+
+  function renderBlacklist() {
+    document.getElementById('streak-label').textContent = `${state.streak}-DAY STREAK`;
+    document.getElementById('challenge-list').innerHTML = CHALLENGES.map((c) => {
+      const p = Math.min(c.goal, state.ch[c.id] || 0);
+      const done = state.ch[c.id + '_done'];
+      return `
+        <div class="rounded-lg bg-pitch/70 border ${done ? 'border-purple-400/60' : 'border-slate-500/25'} p-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs ${done ? 'text-purple-200 line-through' : 'text-slate-100'} font-semibold">${c.title}</span>
+            <span class="shrink-0 font-mono text-[10px] ${done ? 'text-slate-300' : 'text-purple-300'}">${done ? 'PAID' : `+${fmt$(c.cash)} · +${c.rep} REP`}</span>
+          </div>
+          <div class="mt-1.5 flex items-center gap-2">
+            <div class="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${done ? 'bg-slate-200' : 'bg-gradient-to-r from-purple-700 to-violet-400'} stat-fill" style="width:${(p / c.goal) * 100}%"></div>
+            </div>
+            <span class="font-mono text-[9px] text-slate-400">${p}/${c.goal}</span>
+          </div>
+        </div>`;
+    }).join('');
+
+    const lvl = levelOf(state.rep);
+    const nextRep = lvl * 500;
+    document.getElementById('lvl-now').textContent = lvl;
+    document.getElementById('lvl-next').textContent = lvl + 1;
+    document.getElementById('rep-progress-label').textContent = `${state.rep.toLocaleString()} / ${nextRep.toLocaleString()} REP`;
+    document.getElementById('rep-progress-bar').style.width = `${((state.rep % 500) / 500) * 100}%`;
+
+    const upcoming = [];
+    Object.values(MOD_CATALOG).forEach((l) => l.forEach((m) => { if (m.lvl === lvl + 1) upcoming.push(m.name); }));
+    if (lvl + 1 === 4 && state.rep < 1500) upcoming.unshift('Neon Underglow category');
+    document.getElementById('next-unlock').textContent = upcoming.length
+      ? `Next unlock: ${upcoming.join(', ')}`
+      : 'Keep stacking rep — you are near the top of the list.';
+
+    document.getElementById('blacklist-rivals-list').innerHTML = BLACKLIST_RIVALS.map((r) => {
+      const voted = !!state.voted[r.rank];
+      return `
+        <div class="rounded-xl metallic-panel overflow-hidden shadow-lg">
+          <div class="relative h-24 px-3.5 py-2.5 flex flex-col justify-between overflow-hidden" style="background:linear-gradient(125deg,#050507 10%,${r.accent}66 65%,#0b0a10 100%)">
+            <div class="flex items-center justify-between relative z-10">
+              <div class="flex items-center gap-2">
+                <span class="slant-tag px-2 py-0.5 bg-gradient-to-r from-slate-200 to-slate-400 text-pitch font-display font-extrabold text-sm italic"><span>#${r.rank}</span></span>
+                <span class="font-mono text-[10px] text-slate-300">@${r.driver}</span>
+              </div>
+              <span class="font-mono text-[10px] text-purple-200 font-bold">${(r.votes + (voted ? 1 : 0)).toLocaleString()} RESPECT</span>
+            </div>
+            <svg viewBox="0 0 260 80" class="absolute right-1 bottom-0 w-44 opacity-30 pointer-events-none">
+              <path d="M20 62 L35 42 L75 36 L108 18 L175 18 L208 38 L242 46 L246 64 L20 64 Z" fill="${r.secondary}" />
+              <circle cx="72" cy="64" r="13" fill="#050507" stroke="${r.accent}" stroke-width="3" />
+              <circle cx="196" cy="64" r="13" fill="#050507" stroke="${r.accent}" stroke-width="3" />
+            </svg>
+            <div class="relative z-10 flex items-end justify-between">
+              <h4 class="font-display font-extrabold italic text-xl silver-text tracking-wide uppercase leading-none">${r.car}</h4>
+              <span class="font-display font-black italic text-2xl leading-none text-purple-300 drop-shadow-[0_0_8px_rgba(168,85,247,0.65)]">${r.grade}</span>
+            </div>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 bg-pitch/65">
+            <div class="flex flex-wrap gap-1 flex-1">
+              ${r.mods.map((m) => `<span class="px-1.5 py-0.5 rounded bg-titanium/90 border border-slate-500/25 font-mono text-[9px] text-slate-300">${m}</span>`).join('')}
+            </div>
+            <button data-rank="${r.rank}" ${voted ? 'disabled' : ''} class="shrink-0 px-3 py-2 rounded-lg font-display font-bold text-xs tracking-wider uppercase transition active:scale-95 ${
+              voted
+                ? 'bg-purple-500/15 border border-purple-400/50 text-purple-200'
+                : 'bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-slate-200/30 shadow-md shadow-purple-700/35'
+            }">${voted ? '✓ RESPECTED' : 'RESPECT<br><span class="font-mono text-[9px] text-slate-200">+100 REP · +$300</span>'}</button>
+          </div>
+        </div>`;
+    }).join('');
+    document.querySelectorAll('#blacklist-rivals-list button[data-rank]').forEach((b) => (b.onclick = () => voteRival(+b.dataset.rank)));
+  }
+
+  function voteRival(rank) {
+    if (state.voted[rank]) return;
+    state.voted[rank] = true;
+    state.respects++;
+    SoundFX.chime();
+    buzz([15, 30, 15]);
+    showToast(`+100 REP · RESPECT SENT TO #${rank}`);
+    award(100, 300);
+    advance('respect', state.respects);
+    renderBlacklist();
+  }
+
+  // =========================================================================
+  // 14. BUILDS (SAFEHOUSE BAYS) & SHARE CARD GENERATOR
+  // =========================================================================
+  function renderSlots() {
+    document.getElementById('slot-list').innerHTML = state.slots.map((s, i) => {
+      if (!s) {
+        return `
+          <div class="rounded-xl border-2 border-dashed border-slate-500/30 bg-pitch/55 p-4 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-display font-bold text-lg text-slate-300 uppercase">BAY ${i + 1} · EMPTY</div>
+              <p class="text-[11px] text-slate-500">Save your current build here.</p>
+            </div>
+            <button data-act="save" data-i="${i}" class="shrink-0 px-3 py-2 rounded-lg bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-purple-300/35 font-display font-bold text-xs tracking-wider uppercase active:scale-95">SAVE HERE</button>
+          </div>`;
+      }
+      return `
+        <div class="rounded-xl metallic-panel overflow-hidden">
+          <div class="relative h-28 bg-pitch">
+            ${s.thumb ? `<img src="${s.thumb}" alt="" class="w-full h-full object-cover opacity-90">` : '<div class="w-full h-full bg-gradient-to-br from-purple-950 via-gunmetal to-pitch"></div>'}
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded bg-pitch/80 border border-slate-500/30 font-mono text-[10px] text-slate-200">BAY ${i + 1}</span>
+            <span class="absolute bottom-1.5 right-2 font-display font-black italic text-3xl text-purple-300 drop-shadow">${s.grade} <span class="font-mono not-italic text-xs text-slate-100">${s.rating}</span></span>
+          </div>
+          <div class="p-3">
+            <div class="flex flex-wrap gap-1">
+              ${s.names.map((n) => `<span class="px-1.5 py-0.5 rounded bg-titanium/90 border border-slate-500/25 font-mono text-[9px] text-slate-300">${n}</span>`).join('')}
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 mt-2.5">
+              <button data-act="load" data-i="${i}" class="py-2 rounded-lg bg-gradient-to-r from-purple-700 to-violet-600 text-white border border-purple-300/30 font-display font-bold text-xs uppercase active:scale-95">LOAD</button>
+              <button data-act="save" data-i="${i}" class="py-2 rounded-lg bg-titanium text-slate-200 font-display font-bold text-xs uppercase border border-slate-500/30 active:scale-95">OVERWRITE</button>
+              <button data-act="clear" data-i="${i}" class="py-2 rounded-lg bg-pitch/80 text-slate-400 font-display font-bold text-xs uppercase border border-slate-600/30 active:scale-95">CLEAR</button>
+            </div>
+          </div>
+        </div>`;
+    }).join('');
+    document.querySelectorAll('#slot-list button').forEach((b) => (b.onclick = () => slotAction(b.dataset.act, +b.dataset.i)));
+  }
+
+  async function slotAction(act, i) {
+    SoundFX.click();
+    buzz(10);
+    if (act === 'save') {
+      const { rating, grade } = buildStats();
+      let thumb = null;
+      const src = state.renderedImageDataUrl || state.baseImageDataUrl;
+      if (src) {
+        try { thumb = (await normalizeImageToJpegBase64(src, 360, 0.7)).dataUrl; } catch (e) {}
+      }
+      state.slots[i] = {
+        mods: { ...state.selectedMods },
+        rating,
+        grade,
+        thumb,
+        names: ['paint', 'rims', 'kit', 'stance'].map((c) => activeMod(c).name),
+      };
+      save();
+      SoundFX.wrench();
+      showToast(`BUILD SAVED TO BAY ${i + 1}`, 'success');
+    } else if (act === 'load') {
+      const s = state.slots[i];
+      Object.keys(s.mods).forEach((c) => {
+        if (isOwned(c, s.mods[c])) state.selectedMods[c] = s.mods[c];
+      });
+      save();
+      renderPartsDeck();
+      updateLiveGarageFeedback();
+      switchTab('garage');
+      SoundFX.air();
+      showToast(`BAY ${i + 1} LOADED`, 'success');
+      return;
+    } else if (act === 'clear') {
+      state.slots[i] = null;
+      save();
+    }
+    renderSlots();
+  }
+
+  function buildText() {
+    const { rating, grade } = buildStats();
+    const lines = MOD_CATEGORIES.map((c) => `${c.label}: ${activeMod(c.id).name} (${activeMod(c.id).brand})`);
+    const { total } = getBuildManifest();
+    return `MOST WANTED BUILD — ${grade} TIER (${rating})\n${lines.join('\n')}\nEst. real-world cost: ${fmt$(total)}`;
+  }
+
+  /**
+   * Copies build spec text using execCommand fallback for reliable iFrame support.
+   */
+  function copyBuildText() {
+    const text = buildText();
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) {
+        SoundFX.click();
+        showToast('BUILD SPEC COPIED', 'success');
+        return;
+      }
+    } catch (e) {}
+
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text)
+        .then(() => { SoundFX.click(); showToast('BUILD SPEC COPIED', 'success'); })
+        .catch(() => showToast('COPY BLOCKED BY BROWSER', 'error'));
+    } else {
+      showToast('COPY BLOCKED BY BROWSER', 'error');
+    }
+  }
+
+  async function openShare() {
+    SoundFX.click();
+    try { await document.fonts.ready; } catch (e) {}
+    const W = 1080;
+    const H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const ctx = cv.getContext('2d');
+
+    // Pitch Black + Midnight Purple & Dark Silver Atmospheric Glow
+    ctx.fillStyle = '#050507';
+    ctx.fillRect(0, 0, W, H);
+    const bg = ctx.createRadialGradient(W / 2, 0, 50, W / 2, 0, 920);
+    bg.addColorStop(0, 'rgba(126, 34, 206, 0.45)');
+    bg.addColorStop(0.6, 'rgba(59, 7, 100, 0.16)');
+    bg.addColorStop(1, 'rgba(5, 5, 7, 0)');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const src = state.renderedImageDataUrl || state.baseImageDataUrl || await svgCarDataUrl();
+    try {
+      const img = await loadImg(src);
+      const iw = W;
+      const ih = 640;
+      const r = Math.max(iw / img.width, ih / img.height);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 120, iw, ih);
+      ctx.clip();
+      ctx.drawImage(img, (iw - img.width * r) / 2, 120 + (ih - img.height * r) / 2, img.width * r, img.height * r);
+      ctx.restore();
+      const fade = ctx.createLinearGradient(0, 560, 0, 760);
+      fade.addColorStop(0, 'rgba(5,5,7,0)');
+      fade.addColorStop(1, '#050507');
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 560, W, 200);
+    } catch (e) {}
+
+    // Header: Brushed Silver "MOST" + Violet "WANTED"
+    ctx.textAlign = 'left';
+    ctx.font = 'italic 900 88px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillText('MOST', 60, 100);
+    ctx.fillStyle = '#c084fc';
+    ctx.shadowColor = '#7e22ce';
+    ctx.shadowBlur = 24;
+    ctx.fillText('WANTED', 60 + ctx.measureText('MOST ').width, 100);
+    ctx.shadowBlur = 0;
+
+    // Tier Grade & Rating
+    const { s, rating, grade } = buildStats();
+    ctx.textAlign = 'right';
+    ctx.font = 'italic 900 220px "Barlow Condensed", sans-serif';
+    ctx.fillStyle = '#e9d5ff';
+    ctx.shadowColor = '#9333ea';
+    ctx.shadowBlur = 42;
+    ctx.fillText(grade, W - 60, 900);
+    ctx.shadowBlur = 0;
+    ctx.font = '700 34px "JetBrains Mono", monospace';
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillText(`${rating} RATING`, W - 64, 950);
+
+    // 4 Stat Bars
+    ctx.textAlign = 'left';
+    STAT_DEFS.forEach((d, i) => {
+      const y = 800 + i * 58;
+      ctx.font = '700 24px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText(d.label, 60, y);
+      ctx.fillStyle = 'rgba(148,163,184,0.16)';
+      ctx.fillRect(220, y - 18, 420, 16);
+      ctx.fillStyle = d.color;
+      ctx.fillRect(220, y - 18, 4.2 * s[d.k], 16);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(String(s[d.k]), 660, y);
+    });
+
+    // Equipped Parts Grid
+    ctx.font = '700 22px "JetBrains Mono", monospace';
+    MOD_CATEGORIES.forEach((c, i) => {
+      const m = activeMod(c.id);
+      const x = 60 + (i % 2) * 490;
+      const y = 1080 + Math.floor(i / 2) * 72;
+      ctx.fillStyle = RARITY_HEX[m.rarity];
+      ctx.fillText(c.label, x, y);
+      ctx.font = 'italic 800 38px "Barlow Condensed", sans-serif';
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillText(m.name.toUpperCase(), x, y + 38);
+      ctx.font = '700 22px "JetBrains Mono", monospace';
+    });
+
+    // Bottom 2-Tone Purple -> Silver Metallic Bar
+    const barGrad = ctx.createLinearGradient(0, 0, W, 0);
+    barGrad.addColorStop(0, '#581c87');
+    barGrad.addColorStop(0.5, '#a855f7');
+    barGrad.addColorStop(1, '#cbd5e1');
+    ctx.fillStyle = barGrad;
+    ctx.fillRect(0, H - 14, W, 14);
+
+    const url = cv.toDataURL('image/png');
+    document.getElementById('share-img').src = url;
+    document.getElementById('share-download').href = url;
+    document.getElementById('share-modal').classList.remove('hidden');
+    buzz(20);
+  }
+
+  // =========================================================================
+  // 15. SHOP MANIFEST & WORKSHOP QUOTE MODAL
+  // =========================================================================
+  function getBuildManifest() {
+    const items = [];
+    ['paint', 'rims', 'kit', 'stance', 'underglow'].forEach((c) => {
+      const m = activeMod(c);
+      if (m.price > 0) {
+        items.push({
+          category: MOD_CATEGORIES.find((x) => x.id === c).label,
+          name: m.name,
+          brand: m.brand,
+          price: m.price,
+          rarity: m.rarity,
+        });
+      }
+    });
+    return { items, total: items.reduce((s, i) => s + i.price, 0) };
+  }
+
+  function renderShopBuild() {
+    const { items, total } = getBuildManifest();
+    document.getElementById('shop-total-cost').textContent = fmt$(total);
+    const list = document.getElementById('shop-parts-list');
+    if (!items.length) {
+      list.innerHTML = `<div class="rounded-xl bg-pitch/65 border border-slate-500/25 p-5 text-center"><p class="font-display font-bold text-base text-slate-300 uppercase">NO AFTERMARKET PARTS EQUIPPED</p><p class="text-xs text-slate-500 mt-1">Head back to the Garage to equip wraps, rims or coilovers.</p></div>`;
+      return;
+    }
+    list.innerHTML = items.map((i) => `
+      <div class="rounded-xl metallic-panel border-l-4 p-3 flex items-center justify-between gap-2" style="border-left-color:${RARITY_HEX[i.rarity]}">
+        <div class="min-w-0">
+          <span class="font-mono text-[9px] uppercase tracking-wider" style="color:${RARITY_HEX[i.rarity]}">${i.category}</span>
+          <div class="font-display font-bold text-base text-slate-100 uppercase leading-tight truncate">${i.name}</div>
+          <div class="text-[11px] text-slate-400 truncate">${i.brand}</div>
+        </div>
+        <div class="font-mono font-bold text-sm text-purple-300 shrink-0">${fmt$(i.price)}</div>
+      </div>`).join('');
+  }
+
+  async function openQuoteModal() {
+    SoundFX.click();
+    const { items, total } = getBuildManifest();
+    const previewSrc = state.renderedImageDataUrl || state.baseImageDataUrl || await svgCarDataUrl();
+    document.getElementById('quote-car-preview').src = previewSrc;
+    document.getElementById('quote-total-badge').textContent = `${fmt$(total)} EST.`;
+    document.getElementById('quote-parts-summary').innerHTML = items.length
+      ? items.map((i) => `
+          <div class="flex items-center justify-between gap-2 py-0.5">
+            <span class="text-slate-300 truncate"><span class="font-mono text-[10px] text-slate-500">${i.category}</span> · ${i.name}</span>
+            <span class="font-mono text-purple-300 shrink-0">${fmt$(i.price)}</span>
+          </div>`).join('')
+      : '<span class="text-slate-400">Stock build — equip aftermarket parts in the Garage first.</span>';
+    document.getElementById('quote-modal').classList.remove('hidden');
+  }
+
+  function closeQuoteModal() {
+    SoundFX.click();
+    document.getElementById('quote-modal').classList.add('hidden');
+  }
+
+  // =========================================================================
+  // 16. EXPOSE INLINE HANDLERS & BOOT APPLICATION
+  // =========================================================================
+  Object.assign(window, {
+    switchTab,
+    toggleCompareMode,
+    toggleSfx,
+    openCameraGuide,
+    closeCameraGuide,
+    triggerCameraSnapOrUpload,
+    handlePhotoUpload,
+    generateStarterCar,
+    renderModifiedBuild,
+    openShare,
+    openQuoteModal,
+    closeQuoteModal,
+    copyBuildText,
+    closeSheet,
+    closeCeremony,
+  });
+
+  function init() {
+    load();
+    SoundFX.setEnabled(state.sfx);
+    document.getElementById('sfx-icon-on').classList.toggle('hidden', !state.sfx);
+    document.getElementById('sfx-icon-off').classList.toggle('hidden', state.sfx);
+    rollDay();
+    updateHUD();
+    renderCategoryTabs();
+    renderPartsDeck();
+    updateLiveGarageFeedback();
+    initViewportEvents();
+    tickTimer();
+    setInterval(tickTimer, 1000);
+    generateStarterCar(false);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+}
+</script>
+</body>
+</html>
