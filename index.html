@@ -272,7 +272,7 @@
 
     <!-- ================= TOP HUD ================= -->
     <header class="hud-safe relative z-20 flex items-center justify-between gap-1.5 px-2.5 py-2.5 bg-gunmetal/95 border-b border-slate-500/25 backdrop-blur-md shrink-0 shadow-[0_4px_20px_rgba(0,0,0,0.65)]">
-      <div class="flex items-center gap-1.5 min-w-0">
+      <div class="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden">
         <!-- 2-Tone Midnight Purple & Dark Silver Metallic Emblem -->
         <div class="w-7 h-7 shrink-0 rounded-md bg-gradient-to-br from-slate-200 via-purple-600 to-purple-950 flex items-center justify-center shadow-lg shadow-purple-700/40 border border-slate-300/45">
           <svg class="w-4 h-4 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
@@ -280,7 +280,7 @@
           </svg>
         </div>
         <div class="leading-none min-w-0">
-          <h1 class="font-display font-black italic text-[17px] sm:text-[19px] tracking-wider uppercase whitespace-nowrap">
+          <h1 class="font-display font-black italic text-[clamp(13px,4.1vw,19px)] tracking-wide uppercase whitespace-nowrap">
             <span class="silver-text">MOST</span> <span class="purple-text">WANTED</span>
           </h1>
           <div class="flex items-center gap-1 mt-0.5">
@@ -393,6 +393,7 @@
 
           <!-- Top-Right Photo Controls -->
           <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
+            <button id="ai-chip" onclick="openKeyModal()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono font-bold text-slate-300 active:scale-95 transition backdrop-blur-sm">AI OFF</button>
             <button onclick="openCameraGuide()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono text-slate-200 hover:border-purple-400/60 active:scale-95 transition backdrop-blur-sm">GUIDE</button>
             <label for="car-file-input" class="cursor-pointer px-2 py-1 rounded-md bg-gradient-to-r from-purple-700 to-violet-600 border border-purple-300/40 text-white font-mono font-bold text-[10px] active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.45)]">PHOTO</label>
             <input id="car-file-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
@@ -709,6 +710,30 @@
       </div>
     </div>
 
+    <!-- ================= AI RENDER KEY MODAL ================= -->
+    <div id="key-modal" class="hidden absolute inset-0 z-50 bg-pitch/92 flex items-center justify-center p-4 backdrop-blur-md">
+      <div class="w-full rounded-2xl bg-gunmetal border border-purple-500/45 p-4 shadow-[0_0_45px_rgba(126,34,206,0.45)] flex flex-col gap-3">
+        <div class="flex items-center justify-between border-b border-slate-500/25 pb-2.5">
+          <div>
+            <span class="font-mono text-[9px] text-purple-300 uppercase tracking-widest">REAL AI RENDERS</span>
+            <h3 class="font-display font-extrabold italic text-xl silver-text uppercase">CONNECT GEMINI</h3>
+          </div>
+          <button onclick="closeKeyModal()" class="w-9 h-9 rounded-lg bg-titanium border border-slate-500/30 text-slate-300">✕</button>
+        </div>
+        <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
+          <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline">aistudio.google.com/apikey</a> and tap <span class="text-white font-semibold">Create API key</span>.</li>
+          <li>Copy the key and paste it below.</li>
+        </ol>
+        <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Gemini API key" class="w-full px-3 py-2.5 rounded-lg bg-pitch/80 border border-slate-500/35 text-base text-white focus:outline-none focus:border-purple-400" />
+        <p id="key-status" class="font-mono text-[10px] text-slate-400">NO KEY · RENDERS RUN IN DEMO MODE</p>
+        <div class="grid grid-cols-[1fr_auto] gap-2">
+          <button onclick="saveKey()" class="py-3 rounded-xl bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border border-slate-200/30 font-display font-extrabold italic text-lg tracking-widest uppercase active:scale-95 transition">SAVE &amp; TEST</button>
+          <button onclick="clearKey()" class="px-4 rounded-xl bg-titanium border border-slate-500/30 text-slate-300 font-display font-bold uppercase">REMOVE</button>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-snug">Your key is stored only in this browser on this device. It is never added to the public code. Usage counts against your own Gemini quota.</p>
+      </div>
+    </div>
+
     <!-- Toast Notifications -->
     <div id="toast-container" class="pointer-events-none absolute top-16 left-3 right-3 z-[60] flex flex-col items-center gap-2"></div>
   </div>
@@ -721,7 +746,14 @@
   // =========================================================================
   const apiKey = ""; // Provided automatically at runtime in Canvas
   const GEMINI_IMAGE_MODEL = "gemini-3.1-flash-image";
-  const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${apiKey}`;
+  const KEY_STORE = 'mw_gemini_key';
+  const IN_CANVAS = /googleusercontent|gemini\.google|canvas/i.test(location.hostname);
+  function userKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+  function activeKey() { return userKey() || apiKey; }
+  function hasAi() { return Boolean(activeKey()) || IN_CANVAS; }
+  function endpoint() {
+    return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}:generateContent?key=${encodeURIComponent(activeKey())}`;
+  }
 
   /**
    * Exponential backoff wrapper for Gemini API requests.
@@ -1593,7 +1625,8 @@
     if (manual) showToast('GENERATING NEW STARTER CAR...');
     const prompt = STARTER_PROMPTS[starterIndex++ % STARTER_PROMPTS.length];
     try {
-      const result = await fetchWithBackoff(GEMINI_ENDPOINT, {
+      if (!hasAi()) throw new Error('No key');
+      const result = await fetchWithBackoff(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1745,7 +1778,9 @@
 
     let url = null;
     let demo = false;
+    let apiErr = '';
     try {
+      if (!hasAi()) throw new Error('No key');
       const m = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.id, activeMod(c.id)]));
       const instr = [
         `Paint/Wrap: ${m.paint.prompt}.`,
@@ -1765,7 +1800,7 @@
             { text: `A photorealistic custom street-racing sports coupe at a front 45-degree three-quarter angle with these modifications: ${instr} Dramatic night automotive photography, sharp details, no text or logos.` },
           ];
 
-      const result = await fetchWithBackoff(GEMINI_ENDPOINT, {
+      const result = await fetchWithBackoff(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -1781,6 +1816,7 @@
         setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
       }
     } catch (err) {
+      apiErr = err && err.message || '';
       try {
         url = await demoRender();
         demo = true;
@@ -1834,7 +1870,10 @@
         }, 1200);
       }
       if (['A', 'S', 'S+'].includes(grade)) advance('grade', 1);
-      if (demo) setTimeout(() => showToast('DEMO RENDER · AI OFFLINE FALLBACK', 'purple'), 2400);
+      if (demo) setTimeout(() => showToast(
+        apiErr === 'No key' ? 'DEMO RENDER · TAP AI TO CONNECT GEMINI'
+          : /40[03]/.test(apiErr) ? 'AI KEY REJECTED · CHECK IT IN AI SETTINGS'
+          : 'AI BUSY · SHOWING DEMO RENDER', 'purple'), 2400);
       save();
     }
 
@@ -2679,6 +2718,60 @@ self.addEventListener('fetch', (event) => {
   }
 
   // =========================================================================
+  // 16b. GEMINI KEY SETTINGS
+  // =========================================================================
+  function updateAiChip() {
+    const chip = document.getElementById('ai-chip');
+    const on = hasAi();
+    chip.textContent = on ? 'AI ON' : 'AI OFF';
+    chip.className = on
+      ? 'px-2 py-1 rounded-md bg-purple-600/90 border border-purple-300/50 text-[10px] font-mono font-bold text-white active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.5)]'
+      : 'px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono font-bold text-slate-300 active:scale-95 transition backdrop-blur-sm';
+  }
+  function setKeyStatus(text, tone) {
+    const el = document.getElementById('key-status');
+    el.textContent = text;
+    el.className = `font-mono text-[10px] ${tone === 'ok' ? 'text-purple-300' : tone === 'bad' ? 'text-rose-400' : 'text-slate-400'}`;
+  }
+  function openKeyModal() {
+    SoundFX.click();
+    document.getElementById('key-input').value = userKey();
+    setKeyStatus(userKey() ? 'KEY SAVED ON THIS DEVICE · AI RENDERS ON' : 'NO KEY · RENDERS RUN IN DEMO MODE');
+    document.getElementById('key-modal').classList.remove('hidden');
+  }
+  function closeKeyModal() {
+    SoundFX.click();
+    document.getElementById('key-modal').classList.add('hidden');
+  }
+  async function saveKey() {
+    const k = document.getElementById('key-input').value.trim();
+    if (!k) { setKeyStatus('PASTE A KEY FIRST', 'bad'); return; }
+    setKeyStatus('TESTING KEY...');
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_IMAGE_MODEL}?key=${encodeURIComponent(k)}`);
+      if (!res.ok) throw new Error(String(res.status));
+    } catch (e) {
+      setKeyStatus(/^\d+$/.test(e.message) ? `GEMINI REJECTED THIS KEY (HTTP ${e.message})` : 'COULD NOT REACH GEMINI · CHECK CONNECTION', 'bad');
+      SoundFX.deny();
+      return;
+    }
+    try { localStorage.setItem(KEY_STORE, k); } catch (e) {}
+    setKeyStatus('KEY WORKS · AI RENDERS ON', 'ok');
+    SoundFX.chime();
+    buzz([20, 40, 60]);
+    updateAiChip();
+    showToast('GEMINI CONNECTED · REAL AI RENDERS ON', 'success');
+    setTimeout(closeKeyModal, 700);
+    if (!state.baseImageDataUrl) generateStarterCar(false);
+  }
+  function clearKey() {
+    try { localStorage.removeItem(KEY_STORE); } catch (e) {}
+    document.getElementById('key-input').value = '';
+    setKeyStatus('KEY REMOVED · RENDERS RUN IN DEMO MODE');
+    updateAiChip();
+  }
+
+  // =========================================================================
   // 17. EXPOSE INLINE HANDLERS & BOOT APPLICATION
   // =========================================================================
   Object.assign(window, {
@@ -2701,6 +2794,10 @@ self.addEventListener('fetch', (event) => {
     closeInstallModal,
     triggerNativeInstall,
     downloadServiceWorker,
+    openKeyModal,
+    closeKeyModal,
+    saveKey,
+    clearKey,
   });
 
   function init() {
@@ -2715,6 +2812,7 @@ self.addEventListener('fetch', (event) => {
     renderPartsDeck();
     updateLiveGarageFeedback();
     initViewportEvents();
+    updateAiChip();
     tickTimer();
     setInterval(tickTimer, 1000);
     generateStarterCar(false);
