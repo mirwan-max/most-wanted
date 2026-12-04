@@ -14,4 +14,8 @@ A mobile-first car-modding game in a single HTML file. Pick paint, rims, body ki
 ## Running it
 Open `index.html` in a browser, or enable GitHub Pages on this repo.
 
+**Free mode (default, no key, no cost):** upload a photo, tap your car's paint once, and paint, stance, underglow and scene are applied on your phone. Without a photo, the app makes free AI concept renders via Pollinations.ai.
+
+**Optional Gemini mode:** tap the FREE chip and paste your own Gemini key for photo-real edits including rims and body kits (paid per render on your Google account).
+
 AI renders use the Gemini image API. Inside Gemini Canvas the key is supplied automatically; elsewhere, set `apiKey` in the script (don't commit a real key to a public repo). Without a key the app falls back to an offline demo render.

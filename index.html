@@ -365,6 +365,7 @@
                 <span id="starter-status-text" class="mt-1 font-mono text-[10px] text-purple-300/90 tracking-wider uppercase animate-pulse text-center">LOADING STARTER CAR...</span>
               </div>
               <img id="base-car-img" alt="Original car" class="hidden w-full h-full object-cover" />
+              <img id="paint-preview-img" alt="" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none" />
             </div>
 
             <!-- AI Rendered Car Layer -->
@@ -393,7 +394,7 @@
 
           <!-- Top-Right Photo Controls -->
           <div class="absolute top-2.5 right-2.5 z-20 flex items-center gap-1.5">
-            <button id="ai-chip" onclick="openKeyModal()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono font-bold text-slate-300 active:scale-95 transition backdrop-blur-sm">AI OFF</button>
+            <button id="ai-chip" onclick="openKeyModal()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono font-bold text-slate-300 active:scale-95 transition backdrop-blur-sm">FREE</button>
             <button onclick="openCameraGuide()" class="px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono text-slate-200 hover:border-purple-400/60 active:scale-95 transition backdrop-blur-sm">GUIDE</button>
             <label for="car-file-input" class="cursor-pointer px-2 py-1 rounded-md bg-gradient-to-r from-purple-700 to-violet-600 border border-purple-300/40 text-white font-mono font-bold text-[10px] active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.45)]">PHOTO</label>
             <input id="car-file-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
@@ -404,7 +405,16 @@
             <div class="px-2 py-0.5 rounded bg-pitch/80 border border-slate-500/30 font-mono text-[9px] text-purple-300 uppercase backdrop-blur-sm">
               STANCE: <span id="hud-stance-label" class="text-slate-100">STOCK HEIGHT</span>
             </div>
-            <button onclick="generateStarterCar(true)" class="pointer-events-auto px-2 py-0.5 rounded bg-pitch/80 border border-slate-400/35 font-mono text-[9px] text-slate-300 hover:text-white active:scale-95 transition backdrop-blur-sm">↻ NEW STARTER</button>
+            <div class="flex items-center gap-1.5">
+              <button id="pick-paint-btn" onclick="enterPickMode()" class="hidden pointer-events-auto px-2 py-0.5 rounded bg-purple-700/90 border border-purple-300/45 font-mono text-[9px] font-bold text-white active:scale-95 transition">◎ TAP PAINT</button>
+              <button onclick="generateStarterCar(true)" class="pointer-events-auto px-2 py-0.5 rounded bg-pitch/80 border border-slate-400/35 font-mono text-[9px] text-slate-300 hover:text-white active:scale-95 transition backdrop-blur-sm">↻ NEW STARTER</button>
+            </div>
+          </div>
+
+          <!-- Tap-to-pick paint overlay -->
+          <div id="pick-overlay" class="hidden absolute inset-0 z-[25] cursor-crosshair bg-purple-950/20">
+            <div class="absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-lg bg-pitch/90 border border-purple-400/60 font-mono text-[10px] font-bold text-purple-200 whitespace-nowrap shadow-[0_0_16px_rgba(168,85,247,0.5)] animate-pulse">TAP YOUR CAR'S PAINT</div>
+            <button onclick="event.stopPropagation(); exitPickMode()" class="absolute bottom-2 right-2.5 px-2 py-0.5 rounded bg-pitch/85 border border-slate-400/35 font-mono text-[9px] text-slate-300">CANCEL</button>
           </div>
 
           <!-- Garage Door Reveal Animation -->
@@ -715,17 +725,24 @@
       <div class="w-full rounded-2xl bg-gunmetal border border-purple-500/45 p-4 shadow-[0_0_45px_rgba(126,34,206,0.45)] flex flex-col gap-3">
         <div class="flex items-center justify-between border-b border-slate-500/25 pb-2.5">
           <div>
-            <span class="font-mono text-[9px] text-purple-300 uppercase tracking-widest">REAL AI RENDERS</span>
-            <h3 class="font-display font-extrabold italic text-xl silver-text uppercase">CONNECT GEMINI</h3>
+            <span class="font-mono text-[9px] text-purple-300 uppercase tracking-widest">OPTIONAL UPGRADE</span>
+            <h3 class="font-display font-extrabold italic text-xl silver-text uppercase">RENDER ENGINE</h3>
           </div>
           <button onclick="closeKeyModal()" class="w-9 h-9 rounded-lg bg-titanium border border-slate-500/30 text-slate-300">✕</button>
         </div>
+        <div class="rounded-xl bg-pitch/65 border border-purple-500/35 p-3 text-xs text-slate-300 leading-relaxed">
+          <span class="font-display font-bold text-sm text-purple-300 uppercase tracking-wider">FREE MODE (DEFAULT)</span><br />
+          Your photo: tap your car's paint once, then paint, stance, underglow and scene apply for free.<br />
+          No photo: free AI concept renders of your build.
+        </div>
+        <p class="font-display font-bold text-sm silver-text uppercase tracking-wider -mb-1">GEMINI (PAID, OPTIONAL)</p>
+        <p class="text-[11px] text-slate-400 -mb-1">Photo-real edits of your own car, including rims and body kits. A few cents per render on your Google account.</p>
         <ol class="text-xs text-slate-300 space-y-1 list-decimal list-inside">
           <li>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-purple-300 underline">aistudio.google.com/apikey</a> and tap <span class="text-white font-semibold">Create API key</span>.</li>
           <li>Copy the key and paste it below.</li>
         </ol>
         <input id="key-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste your Gemini API key" class="w-full px-3 py-2.5 rounded-lg bg-pitch/80 border border-slate-500/35 text-base text-white focus:outline-none focus:border-purple-400" />
-        <p id="key-status" class="font-mono text-[10px] text-slate-400">NO KEY · RENDERS RUN IN DEMO MODE</p>
+        <p id="key-status" class="font-mono text-[10px] text-slate-400">NO KEY · USING FREE MODE</p>
         <div class="grid grid-cols-[1fr_auto] gap-2">
           <button onclick="saveKey()" class="py-3 rounded-xl bg-gradient-to-r from-purple-800 via-violet-600 to-purple-500 text-white border border-slate-200/30 font-display font-extrabold italic text-lg tracking-widest uppercase active:scale-95 transition">SAVE &amp; TEST</button>
           <button onclick="clearKey()" class="px-4 rounded-xl bg-titanium border border-slate-500/30 text-slate-300 font-display font-bold uppercase">REMOVE</button>
@@ -1064,6 +1081,12 @@
     isRendering: false,
     cameraStream: null,
     lastRating: 0,
+    userPhoto: false,
+    paintSeed: null,
+    maskInfo: null,
+    pickMode: false,
+    starterDesc: '',
+    starterSeed: 0,
   };
 
   function save() {
@@ -1533,6 +1556,7 @@
     sg.setAttribute('opacity', glow.id !== 'none' ? '0.75' : '0.32');
 
     applyStancePreview();
+    schedulePaintPreview();
     document.getElementById('active-spec-summary').textContent = `${paint.name} · ${activeMod('rims').name}`;
     document.getElementById('hud-stance-label').textContent = stance.name;
     document.getElementById('stale-pill').classList.toggle('hidden', !state.renderedImageDataUrl || state.renderSig === buildSig());
@@ -1551,8 +1575,9 @@
   // =========================================================================
   // 9. IMAGE PROCESSING, STARTER CAR & OFFLINE DEMO FALLBACK
   // =========================================================================
-  const loadImg = (src) => new Promise((res, rej) => {
+  const loadImg = (src, cors) => new Promise((res, rej) => {
     const i = new Image();
+    if (cors || /^https?:/.test(src)) i.crossOrigin = 'anonymous';
     i.onload = () => res(i);
     i.onerror = rej;
     i.src = src;
@@ -1575,8 +1600,11 @@
     return { dataUrl: out, base64: out.split(',')[1], mimeType: 'image/jpeg' };
   }
 
-  function setBaseCarImage(dataUrl, base64, mimeType) {
+  function setBaseCarImage(dataUrl, base64, mimeType, isUser = false) {
     Object.assign(state, {
+      userPhoto: isUser,
+      paintSeed: null,
+      maskInfo: null,
       baseImageDataUrl: dataUrl,
       baseImageBase64: base64,
       baseImageMime: mimeType,
@@ -1588,6 +1616,9 @@
     img.src = dataUrl;
     img.classList.remove('hidden');
     document.getElementById('svg-car-fallback').classList.add('hidden');
+    document.getElementById('paint-preview-img').classList.add('hidden');
+    document.getElementById('pick-paint-btn').classList.remove('hidden');
+    lastPreviewKey = '';
     updateCompareUI();
     updateLiveGarageFeedback();
   }
@@ -1600,9 +1631,10 @@
     reader.onload = async (e) => {
       try {
         const n = await normalizeImageToJpegBase64(e.target.result);
-        setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
-        showToast('CAR PHOTO LOADED · READY TO MOD', 'success');
+        setBaseCarImage(n.dataUrl, n.base64, n.mimeType, true);
+        showToast('PHOTO LOADED · NOW TAP YOUR CAR\'S PAINT', 'success');
         buzz(20);
+        setTimeout(enterPickMode, 350);
       } catch (err) {
         showToast('FAILED TO PROCESS PHOTO', 'error');
       }
@@ -1624,8 +1656,30 @@
     if (status) status.textContent = 'GENERATING STARTER CAR VIA AI...';
     if (manual) showToast('GENERATING NEW STARTER CAR...');
     const prompt = STARTER_PROMPTS[starterIndex++ % STARTER_PROMPTS.length];
+    if (!hasAi()) {
+      if (status) status.textContent = 'GENERATING FREE STARTER CAR...';
+      try {
+        const seed = Math.floor(Math.random() * 1e6);
+        const url = await pollinations(prompt, seed);
+        state.starterDesc = prompt.replace(/,? ?no text$/i, '');
+        state.starterSeed = seed;
+        if (url.startsWith('data:')) {
+          const n = await normalizeImageToJpegBase64(url);
+          setBaseCarImage(n.dataUrl, n.base64, n.mimeType, false);
+        } else {
+          setBaseCarImage(url, null, 'image/jpeg', false);
+        }
+        if (manual) showToast('FREE STARTER READY · TAP ◎ PAINT FOR LIVE PAINT', 'success');
+      } catch (err) {
+        if (status) {
+          status.textContent = 'FREE AI BUSY · UPLOAD A PHOTO OR TRY ↻ AGAIN';
+          status.classList.remove('animate-pulse');
+        }
+        if (manual) showToast('FREE AI BUSY · TRY AGAIN IN A MOMENT', 'error');
+      }
+      return;
+    }
     try {
-      if (!hasAi()) throw new Error('No key');
       const result = await fetchWithBackoff(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1656,7 +1710,7 @@
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
   }
 
-  async function demoRender() {
+  async function demoRender(label = 'DEMO RENDER · AI OFFLINE') {
     const W = 1024;
     const H = 576;
     const cv = document.createElement('canvas');
@@ -1676,7 +1730,26 @@
       dockyard: ['#334155', '#09080f'],
     }[scene.id];
 
-    if (state.baseImageDataUrl) {
+    if (state.baseImageDataUrl && state.maskInfo) {
+      const painted = await repaintCanvas(paint, 1024);
+      const r = Math.max(W / painted.width, H / painted.height);
+      const w = painted.width * r;
+      const h = painted.height * r;
+      ctx.filter = 'contrast(1.08) saturate(1.12)';
+      ctx.drawImage(painted, (W - w) / 2, (H - h) / 2 + (stance.offsetY || 0) * 1.5, w, h);
+      ctx.filter = 'none';
+      if (scene.id !== 'keep_original') {
+        ctx.globalCompositeOperation = 'soft-light';
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, SCENE[0]);
+        g.addColorStop(1, SCENE[1]);
+        ctx.fillStyle = g;
+        ctx.globalAlpha = 0.7;
+        ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = 'source-over';
+      }
+    } else if (state.baseImageDataUrl) {
       const img = await loadImg(state.baseImageDataUrl);
       const r = Math.max(W / img.width, H / img.height);
       const w = img.width * r;
@@ -1743,13 +1816,256 @@
     ctx.fillStyle = v;
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.font = '700 16px "JetBrains Mono", monospace';
-    ctx.textAlign = 'right';
-    ctx.fillStyle = 'rgba(5,5,7,.75)';
-    ctx.fillRect(W - 250, H - 40, 236, 26);
-    ctx.fillStyle = '#c084fc';
-    ctx.fillText('DEMO RENDER · AI OFFLINE', W - 22, H - 21);
+    if (label) {
+      ctx.font = '700 16px "JetBrains Mono", monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = 'rgba(5,5,7,.75)';
+      ctx.fillRect(W - 330, H - 52, 246, 26);
+      ctx.fillStyle = '#c084fc';
+      ctx.fillText(label, W - 92, H - 33);
+    }
     return cv.toDataURL('image/jpeg', 0.9);
+  }
+
+  // =========================================================================
+  // 9b. FREE MODE ENGINE: POLLINATIONS AI + ON-DEVICE TAP-TO-PAINT
+  // =========================================================================
+  let lastPollinations = 0;
+  const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]);
+
+  // Free, key-less AI image (anonymous tier: about 1 request per 15s)
+  async function pollinations(prompt, seed, onWait) {
+    let waitMs = lastPollinations + 15500 - Date.now();
+    while (waitMs > 0) {
+      if (onWait) onWait(Math.ceil(waitMs / 1000));
+      await wait(Math.min(1000, waitMs));
+      waitMs = lastPollinations + 15500 - Date.now();
+    }
+    lastPollinations = Date.now();
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.slice(0, 900))}?width=1024&height=576&seed=${seed}&nologo=true&model=flux`;
+    try {
+      const img = await withTimeout(loadImg(url, true), 70000);
+      const cv = document.createElement('canvas');
+      cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+      cv.getContext('2d').drawImage(img, 0, 0);
+      return cv.toDataURL('image/jpeg', 0.9);
+    } catch (e) {
+      if (e.message === 'timeout') throw e;
+      // No CORS: still displayable, just not editable on-device
+      await withTimeout(new Promise((res, rej) => { const i = new Image(); i.onload = res; i.onerror = rej; i.src = url; }), 70000);
+      return url;
+    }
+  }
+
+  // Paint colours used for on-device repaint: [r, g, b, finish]
+  const PAINT_RGB = {
+    matte_black: [34, 34, 42, 'matte'],
+    dark_silver: [150, 160, 176, 'metal'],
+    candy_red: [165, 18, 52, 'gloss'],
+    midnight_purple: [96, 34, 160, 'pearl'],
+    forged_carbon: [40, 40, 50, 'carbon'],
+    mw_livery: [196, 205, 218, 'livery'],
+  };
+  function paintRgb(paint) {
+    if (PAINT_RGB[paint.id]) return PAINT_RGB[paint.id];
+    const m = /^#([0-9a-f]{6})$/i.exec(paint.swatch || '');
+    const n = m ? parseInt(m[1], 16) : 0x7e22ce;
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 'gloss'];
+  }
+
+  // Region-grow from the tapped point to find the car's painted panels
+  async function buildPaintMask(nx, ny) {
+    const img = await loadImg(state.baseImageDataUrl);
+    const gw = 320;
+    const gh = Math.max(1, Math.round(gw * img.naturalHeight / img.naturalWidth));
+    const cv = document.createElement('canvas');
+    cv.width = gw; cv.height = gh;
+    const cx = cv.getContext('2d', { willReadFrequently: true });
+    cx.filter = 'blur(0.6px)';
+    cx.drawImage(img, 0, 0, gw, gh);
+    cx.filter = 'none';
+    const d = cx.getImageData(0, 0, gw, gh).data;
+    const sx = Math.min(gw - 2, Math.max(1, Math.round(nx * gw)));
+    const sy = Math.min(gh - 2, Math.max(1, Math.round(ny * gh)));
+    let sr = 0, sg = 0, sb = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const i = ((sy + dy) * gw + sx + dx) * 4; sr += d[i]; sg += d[i + 1]; sb += d[i + 2];
+    }
+    sr /= 9; sg /= 9; sb /= 9;
+    const sL = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+    const sc = [sr - sL, sg - sL, sb - sL];
+    const n = gw * gh;
+    const mask = new Uint8Array(n);
+    const cand = (i) => {
+      const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+      const L = 0.299 * r + 0.587 * g + 0.114 * b;
+      const dc = Math.hypot(r - L - sc[0], g - L - sc[1], b - L - sc[2]);
+      return dc < 20 && L > sL * 0.38 - 6 && L < sL * 1.45 + 35;
+    };
+    const queue = new Int32Array(n);
+    let qh = 0, qt = 0;
+    const start = sy * gw + sx;
+    mask[start] = 1; queue[qt++] = start;
+    while (qh < qt) {
+      const i = queue[qh++];
+      const x = i % gw, y = (i / gw) | 0;
+      const nb = [x > 0 ? i - 1 : -1, x < gw - 1 ? i + 1 : -1, y > 0 ? i - gw : -1, y < gh - 1 ? i + gw : -1];
+      for (const j of nb) {
+        if (j < 0 || mask[j]) continue;
+        const e = Math.abs(d[i * 4] - d[j * 4]) + Math.abs(d[i * 4 + 1] - d[j * 4 + 1]) + Math.abs(d[i * 4 + 2] - d[j * 4 + 2]);
+        if (e < 36 && cand(j)) { mask[j] = 1; queue[qt++] = j; }
+      }
+    }
+    // Close small gaps (badges, panel lines, reflections)
+    const close = (src, dilate) => {
+      const out = new Uint8Array(n);
+      for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+        let hit = dilate ? 0 : 1;
+        for (let dy = -2; dy <= 2 && (dilate ? !hit : hit); dy++) for (let dx = -2; dx <= 2; dx++) {
+          const xx = x + dx, yy = y + dy;
+          const v = xx < 0 || yy < 0 || xx >= gw || yy >= gh ? 0 : src[yy * gw + xx];
+          if (dilate && v) { hit = 1; break; }
+          if (!dilate && !v) { hit = 0; break; }
+        }
+        out[y * gw + x] = hit;
+      }
+      return out;
+    };
+    const closed = close(close(mask, true), false);
+    let area = 0;
+    for (let i = 0; i < n; i++) area += closed[i];
+    const mc = document.createElement('canvas');
+    mc.width = gw; mc.height = gh;
+    const mctx = mc.getContext('2d');
+    const md = mctx.createImageData(gw, gh);
+    for (let i = 0; i < n; i++) { md.data[i * 4 + 3] = closed[i] ? 255 : 0; }
+    mctx.putImageData(md, 0, 0);
+    return { canvas: mc, seedL: Math.max(18, sL), ratio: area / n };
+  }
+
+  // Recolour the masked panels, keeping the photo's shading and highlights
+  async function repaintCanvas(paint, maxW) {
+    const img = await loadImg(state.baseImageDataUrl);
+    const W = Math.min(maxW, img.naturalWidth);
+    const H = Math.round(W * img.naturalHeight / img.naturalWidth);
+    const out = document.createElement('canvas');
+    out.width = W; out.height = H;
+    const ox = out.getContext('2d', { willReadFrequently: true });
+    ox.drawImage(img, 0, 0, W, H);
+    const mk = document.createElement('canvas');
+    mk.width = W; mk.height = H;
+    const mx = mk.getContext('2d', { willReadFrequently: true });
+    mx.filter = `blur(${Math.max(1, Math.round(W / 400))}px)`;
+    mx.drawImage(state.maskInfo.canvas, 0, 0, W, H);
+    const a = mx.getImageData(0, 0, W, H).data;
+    const im = ox.getImageData(0, 0, W, H);
+    const px = im.data;
+    const [tr, tg, tb, finish] = paintRgb(paint);
+    const sL = state.maskInfo.seedL;
+    const specK = finish === 'matte' ? 0.25 : finish === 'carbon' ? 0.6 : 1;
+    const stripeSlope = -0.18;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const al = a[i + 3] / 255;
+        if (al < 0.02) continue;
+        const r = px[i], g = px[i + 1], b = px[i + 2];
+        const L = 0.299 * r + 0.587 * g + 0.114 * b;
+        let shade = Math.min(1.8, Math.max(0.15, L / sL));
+        let cr = tr, cg = tg, cb = tb;
+        if (finish === 'livery') {
+          const band = (y / H) - stripeSlope * (x / W);
+          if ((band > 0.48 && band < 0.56) || (band > 0.6 && band < 0.63)) { cr = 107; cg = 33; cb = 168; }
+        }
+        if (finish === 'carbon') {
+          const weave = (((x >> 2) + (y >> 2)) & 1) ? 1.18 : 0.82;
+          cr *= weave; cg *= weave; cb *= weave;
+        }
+        if (finish === 'pearl') {
+          const t = x / W;
+          cr = cr * (1 - t * 0.3) + 150 * t * 0.3; cb = cb * (1 - t * 0.2) + 220 * t * 0.2;
+        }
+        const base = Math.min(1, shade);
+        const spec = Math.max(0, shade - 1) * 255 * specK;
+        const lift = shade < 0.6 && (tr + tg + tb) < 150 ? 0 : 0;
+        const nr = Math.min(255, cr * base + spec + lift);
+        const ng = Math.min(255, cg * base + spec + lift);
+        const nb = Math.min(255, cb * base + spec + lift);
+        px[i] = r + (nr - r) * al;
+        px[i + 1] = g + (ng - g) * al;
+        px[i + 2] = b + (nb - b) * al;
+      }
+    }
+    ox.putImageData(im, 0, 0);
+    return out;
+  }
+
+  let lastPreviewKey = '';
+  let previewTimer = null;
+  function schedulePaintPreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(updatePaintPreview, 40);
+  }
+  async function updatePaintPreview() {
+    const el = document.getElementById('paint-preview-img');
+    if (!state.maskInfo || !state.baseImageDataUrl) { el.classList.add('hidden'); lastPreviewKey = ''; return; }
+    const paint = activeMod('paint');
+    const key = paint.id + '|' + state.paintSeed.join(',');
+    if (key === lastPreviewKey) return;
+    lastPreviewKey = key;
+    try {
+      const cv = await repaintCanvas(paint, 720);
+      if (lastPreviewKey !== key) return;
+      el.src = cv.toDataURL('image/jpeg', 0.88);
+      el.classList.remove('hidden');
+    } catch (e) {
+      el.classList.add('hidden');
+    }
+  }
+
+  function enterPickMode() {
+    if (!state.baseImageDataUrl) { showToast('UPLOAD A PHOTO OR LOAD A STARTER FIRST', 'error'); return; }
+    if (state.baseImageDataUrl.startsWith('http')) { showToast('THIS STARTER CAN\'T BE REPAINTED · UPLOAD A PHOTO', 'error'); return; }
+    SoundFX.click();
+    state.pickMode = true;
+    if (state.renderedImageDataUrl) { state.compareMode = false; document.getElementById('rendered-car-layer').classList.add('hidden'); document.getElementById('compare-slider-line').classList.add('hidden'); }
+    document.getElementById('pick-overlay').classList.remove('hidden');
+  }
+  function exitPickMode() {
+    state.pickMode = false;
+    document.getElementById('pick-overlay').classList.add('hidden');
+    updateCompareUI();
+  }
+  function initPickOverlay() {
+    const ov = document.getElementById('pick-overlay');
+    ov.addEventListener('click', async (e) => {
+      if (!state.pickMode) return;
+      const img = document.getElementById('base-car-img');
+      const r = img.getBoundingClientRect();
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      const sc = Math.max(r.width / iw, r.height / ih);
+      const nx = ((e.clientX - r.left) - (r.width - iw * sc) / 2) / (iw * sc);
+      const ny = ((e.clientY - r.top) - (r.height - ih * sc) / 2) / (ih * sc);
+      if (nx < 0 || ny < 0 || nx > 1 || ny > 1) return;
+      exitPickMode();
+      try {
+        const info = await buildPaintMask(nx, ny);
+        if (info.ratio < 0.004) { showToast('TOO SMALL · TAP A BIGGER PAINTED PANEL', 'error'); enterPickMode(); return; }
+        if (info.ratio > 0.5) { showToast('THAT GRABBED THE BACKGROUND · TAP THE DOOR OR BONNET', 'error'); enterPickMode(); return; }
+        state.paintSeed = [nx, ny];
+        state.maskInfo = info;
+        state.renderedImageDataUrl = null;
+        state.renderSig = null;
+        updateCompareUI();
+        lastPreviewKey = '';
+        SoundFX.spray(); buzz([15, 25, 15]);
+        showToast('PAINT LOCKED · PICK A COLOUR', 'success');
+        updateLiveGarageFeedback();
+        state.activeCategory = 'paint'; renderCategoryTabs(); renderPartsDeck();
+      } catch (err) {
+        showToast('COULD NOT READ THIS PHOTO · TRY ANOTHER', 'error');
+      }
+    });
   }
 
   // =========================================================================
@@ -1779,8 +2095,32 @@
     let url = null;
     let demo = false;
     let apiErr = '';
+    let mode = 'gemini';
+    if (!hasAi() && !state.maskInfo && state.userPhoto) {
+      // Free mode on the player's own photo needs the paint picked first
+      clearInterval(timer);
+      door.classList.remove('down');
+      btn.disabled = false;
+      btn.classList.remove('opacity-60');
+      state.isRendering = false;
+      showToast('FIRST TAP YOUR CAR\'S PAINT · THEN RENDER', 'purple');
+      enterPickMode();
+      return;
+    }
     try {
-      if (!hasAi()) throw new Error('No key');
+      if (!hasAi()) {
+        if (state.maskInfo) {
+          mode = 'local';
+          url = await demoRender('');
+        } else {
+          mode = 'concept';
+          const m0 = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.id, activeMod(c.id)]));
+          const base = state.starterDesc || 'A photorealistic sports coupe, front 45-degree three-quarter angle, sharp automotive photography';
+          const prompt = `${base}, custom modified street-racing build with ${m0.paint.prompt}, ${m0.rims.prompt}, ${m0.kit.prompt}, ${m0.stance.prompt}${m0.underglow.prompt ? ', ' + m0.underglow.prompt : ''}, ${m0.scene.id === 'keep_original' ? 'same setting' : m0.scene.prompt}, no text, no logos`;
+          url = await pollinations(prompt, state.starterSeed || Math.floor(Math.random() * 1e6), (sec) => (txt.textContent = `FREE AI QUEUE · ${sec}s`));
+        }
+        throw { done: true };
+      }
       const m = Object.fromEntries(MOD_CATEGORIES.map((c) => [c.id, activeMod(c.id)]));
       const instr = [
         `Paint/Wrap: ${m.paint.prompt}.`,
@@ -1816,12 +2156,17 @@
         setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
       }
     } catch (err) {
+      if (err && err.done) {
+        // free path finished
+      } else {
       apiErr = err && err.message || '';
       try {
         url = await demoRender();
         demo = true;
+        mode = 'demo';
       } catch (e2) {
         url = null;
+      }
       }
     }
 
@@ -1870,10 +2215,10 @@
         }, 1200);
       }
       if (['A', 'S', 'S+'].includes(grade)) advance('grade', 1);
-      if (demo) setTimeout(() => showToast(
-        apiErr === 'No key' ? 'DEMO RENDER · TAP AI TO CONNECT GEMINI'
-          : /40[03]/.test(apiErr) ? 'AI KEY REJECTED · CHECK IT IN AI SETTINGS'
-          : 'AI BUSY · SHOWING DEMO RENDER', 'purple'), 2400);
+      const note = mode === 'local' ? 'FREE RENDER · PAINT, STANCE, GLOW & SCENE · RIMS/KITS NEED GEMINI'
+        : mode === 'concept' ? 'FREE AI CONCEPT RENDER'
+        : demo ? (/40[03]/.test(apiErr) ? 'GEMINI KEY REJECTED · CHECK AI SETTINGS' : 'AI BUSY · SHOWING DEMO RENDER') : '';
+      if (note) setTimeout(() => showToast(note, 'purple'), 2400);
       save();
     }
 
@@ -1903,6 +2248,7 @@
 
     hud.classList.toggle('hidden', !has);
     hud.classList.toggle('flex', has);
+    document.getElementById('paint-preview-img').style.visibility = has ? 'hidden' : '';
     if (!has) {
       layer.classList.add('hidden');
       line.classList.add('hidden');
@@ -2005,9 +2351,10 @@
       cv.height = video.videoHeight;
       cv.getContext('2d').drawImage(video, 0, 0);
       const n = await normalizeImageToJpegBase64(cv.toDataURL('image/jpeg', 0.9));
-      setBaseCarImage(n.dataUrl, n.base64, n.mimeType);
+      setBaseCarImage(n.dataUrl, n.base64, n.mimeType, true);
       closeCameraGuide();
-      showToast('PHOTO CAPTURED', 'success');
+      showToast('PHOTO CAPTURED · NOW TAP YOUR CAR\'S PAINT', 'success');
+      setTimeout(enterPickMode, 350);
     } else {
       closeCameraGuide();
       document.getElementById('car-file-input').click();
@@ -2723,7 +3070,7 @@ self.addEventListener('fetch', (event) => {
   function updateAiChip() {
     const chip = document.getElementById('ai-chip');
     const on = hasAi();
-    chip.textContent = on ? 'AI ON' : 'AI OFF';
+    chip.textContent = userKey() ? 'GEMINI' : 'FREE';
     chip.className = on
       ? 'px-2 py-1 rounded-md bg-purple-600/90 border border-purple-300/50 text-[10px] font-mono font-bold text-white active:scale-95 transition shadow-[0_0_10px_rgba(147,51,234,0.5)]'
       : 'px-2 py-1 rounded-md bg-pitch/80 border border-slate-400/35 text-[10px] font-mono font-bold text-slate-300 active:scale-95 transition backdrop-blur-sm';
@@ -2736,7 +3083,7 @@ self.addEventListener('fetch', (event) => {
   function openKeyModal() {
     SoundFX.click();
     document.getElementById('key-input').value = userKey();
-    setKeyStatus(userKey() ? 'KEY SAVED ON THIS DEVICE · AI RENDERS ON' : 'NO KEY · RENDERS RUN IN DEMO MODE');
+    setKeyStatus(userKey() ? 'KEY SAVED ON THIS DEVICE · GEMINI RENDERS ON' : 'NO KEY · USING FREE MODE');
     document.getElementById('key-modal').classList.remove('hidden');
   }
   function closeKeyModal() {
@@ -2767,7 +3114,7 @@ self.addEventListener('fetch', (event) => {
   function clearKey() {
     try { localStorage.removeItem(KEY_STORE); } catch (e) {}
     document.getElementById('key-input').value = '';
-    setKeyStatus('KEY REMOVED · RENDERS RUN IN DEMO MODE');
+    setKeyStatus('KEY REMOVED · BACK TO FREE MODE');
     updateAiChip();
   }
 
@@ -2796,6 +3143,8 @@ self.addEventListener('fetch', (event) => {
     downloadServiceWorker,
     openKeyModal,
     closeKeyModal,
+    enterPickMode,
+    exitPickMode,
     saveKey,
     clearKey,
   });
@@ -2812,6 +3161,7 @@ self.addEventListener('fetch', (event) => {
     renderPartsDeck();
     updateLiveGarageFeedback();
     initViewportEvents();
+    initPickOverlay();
     updateAiChip();
     tickTimer();
     setInterval(tickTimer, 1000);
